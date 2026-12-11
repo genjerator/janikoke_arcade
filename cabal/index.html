@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Commando Siege — demo</title>
+    <meta
+      name="description"
+      content="Run, gun and dive-roll through a crumbling battlefield in this reborn 8-bit shooting-gallery classic. Plays instantly in your browser."
+    />
+    <meta name="theme-color" content="#000000" />
+    <link rel="canonical" href="https://janikoke.com/cabal/" />
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Janikoke Arcade" />
+    <meta property="og:title" content="Cabal — run, gun, dive-roll" />
+    <meta
+      property="og:description"
+      content="Run, gun and dive-roll through a crumbling battlefield in this reborn 8-bit shooting-gallery classic. Plays instantly in your browser."
+    />
+    <meta property="og:url" content="https://janikoke.com/cabal/" />
+    <meta property="og:image" content="https://janikoke.com/cabal/og-cover.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Commando Siege gameplay — a commando facing waves of enemy soldiers." />
+    <!-- Twitter / X card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Cabal — run, gun, dive-roll" />
+    <meta
+      name="twitter:description"
+      content="Run, gun and dive-roll through a crumbling battlefield in this reborn 8-bit shooting-gallery classic."
+    />
+    <meta name="twitter:image" content="https://janikoke.com/cabal/og-cover.png" />
+    <style>
+      :root { color-scheme: dark; }
+      html, body {
+        margin: 0;
+        height: 100%;
+        background: #0a0c0a;
+        color: #cdd3c6;
+        font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+      canvas {
+        image-rendering: pixelated;
+        background: #000;
+        box-shadow: 0 0 0 2px #1d241b, 0 10px 40px #000a;
+        touch-action: none;
+        cursor: crosshair;
+      }
+      .hint { opacity: 0.7; max-width: 560px; text-align: center; }
+      kbd {
+        background: #1d241b; border: 1px solid #2c362a; border-radius: 3px;
+        padding: 0 5px;
+      }
+    </style>
+    <script type="module" crossorigin src="/cabal/assets/index-8R2yRr65.js"></script>
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+    <div class="hint">
+      <kbd>Mouse</kbd> aims · <kbd>← →</kbd> / <kbd>A D</kbd> move · <kbd>hold click</kbd> or <kbd>J</kbd> fire ·
+      <kbd>Space</kbd> / <kbd>K</kbd> dive-roll · <kbd>G</kbd> grenade · <kbd>R</kbd> restart · <kbd>M</kbd> mute.
+      Blast the sandbag cover to open firing lanes.
+    </div>
+  </body>
+</html>

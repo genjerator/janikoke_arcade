@@ -26,10 +26,11 @@ type App struct {
 	blog     *blog.Store
 	log      *slog.Logger
 	staticFS fs.FS
+	cabalFS  fs.FS
 }
 
-// New constructs an App.
-func New(cfg *config.Config, cat *games.Catalog, store *blog.Store, staticFS fs.FS, log *slog.Logger) *App {
+// New constructs an App. cabalFS holds the built Cabal demo served at /cabal.
+func New(cfg *config.Config, cat *games.Catalog, store *blog.Store, staticFS, cabalFS fs.FS, log *slog.Logger) *App {
 	return &App{
 		cfg:      cfg,
 		site:     view.NewSite(cfg, time.Now().Year()),
@@ -37,6 +38,7 @@ func New(cfg *config.Config, cat *games.Catalog, store *blog.Store, staticFS fs.
 		blog:     store,
 		log:      log,
 		staticFS: staticFS,
+		cabalFS:  cabalFS,
 	}
 }
 
@@ -62,11 +64,16 @@ func (a *App) Routes() http.Handler {
 	fileServer := http.FileServerFS(a.staticFS)
 	mux.Handle("GET /static/", cacheControl(fileServer, "public, max-age=86400"))
 
-	// Local-only: serve a built Cabal demo at /cabal when CABAL_DIR is set.
-	// Production leaves CABAL_DIR empty and links out to cabal.janikoke.com.
+	// Cabal (Commando Siege) is a small static JS game served in-process at
+	// /cabal (no subdomain). By default it comes from the embedded build in
+	// cabal/; CABAL_DIR overrides that with a directory on disk for local dev
+	// against an un-embedded build.
 	if a.cfg.CabalDir != "" {
 		cabal := http.StripPrefix("/cabal/", http.FileServer(http.Dir(a.cfg.CabalDir)))
-		mux.Handle("GET /cabal/", cabal)
+		mux.Handle("GET /cabal/", cacheControl(cabal, "public, max-age=3600"))
+	} else {
+		cabal := http.FileServerFS(a.cabalFS)
+		mux.Handle("GET /cabal/", cacheControl(cabal, "public, max-age=3600"))
 	}
 
 	// Catch-all 404 for anything not matched above.
@@ -235,11 +242,6 @@ func (a *App) render(w http.ResponseWriter, r *http.Request, status int, c templ
 func (a *App) resolve(g games.Game) games.Game {
 	if g.ExternalURL == "" && g.ID == "jumping-jack" {
 		g.ExternalURL = a.cfg.JumpingJackURL
-	}
-	// Local-only: when serving the Cabal demo ourselves, point PLAY at /cabal/
-	// instead of the production cabal.janikoke.com link.
-	if g.ID == "cabal" && a.cfg.CabalDir != "" {
-		g.ExternalURL = "/cabal/"
 	}
 	return g
 }

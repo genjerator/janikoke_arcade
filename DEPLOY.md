@@ -1,13 +1,18 @@
 # Deploying the Janikoke Arcade portal (janikoke.com)
 
 The portal is a single Go binary (no database). The Docker image builds Tailwind CSS,
-generates templ code, and compiles the binary — `games.json`, cover images, blog content and
-CSS are all **embedded** at build time. In production it listens on `127.0.0.1` only and a
-**Cloudflare Tunnel** (`cloudflared` on the server) forwards `janikoke.com` to it over HTTPS.
+generates templ code, and compiles the binary — `games.json`, cover images, blog content, CSS
+**and the Cabal game build** (`cabal/`) are all **embedded** at build time. In production it
+listens on `127.0.0.1` only and a **Cloudflare Tunnel** (`cloudflared` on the server) forwards
+`janikoke.com` to it over HTTPS.
 
-Games are **separate deployments** on their own subdomains (`cabal.janikoke.com`,
-`majskihrobak.janikoke.com`); the portal only links to them. See `commando-siege/DEPLOY.md`
-for the Cabal game.
+Games:
+- **Cabal** is a small static JS game served **in-process by the portal at `janikoke.com/cabal`**
+  — no subdomain, no separate container. Its build lives in `cabal/` and is embedded in the
+  binary. To update it, rebuild `commando-siege` (it sets `base: /cabal/` in `vite.config.ts`),
+  copy its `dist-demo/` into `cabal/`, and redeploy the portal.
+- **Jumping Jack** is a separate deployment on its own subdomain (`majskihrobak.janikoke.com`);
+  the portal only links to it.
 
 ## Automated: push to deploy (GitHub Actions)
 
@@ -25,7 +30,9 @@ for the Cabal game.
 ```bash
 cd arcade8b
 git init && git add -A && git commit -m "Initial import"
-gh repo create genjerator/arcade8b --private --source=. --push
+git branch -M main   # ensure the branch is 'main' (CI triggers on main/master)
+git remote add origin https://github.com/genjerator/janikoke_arcade.git
+git push -u origin main
 ```
 > The image name is derived from the repo (`ghcr.io/<owner>/<repo>`), so it works whatever you
 > name it. If you pick a different name, update the fallback `image:` in
@@ -53,22 +60,20 @@ Then add the Cloudflare Tunnel ingress (see below) and push to `main` — the wo
 On the server, in the app dir with `docker-compose.prod.yml` + `.env`:
 ```bash
 # build locally and load, or pull a CI-built image:
-docker build -t ghcr.io/genjerator/arcade8b:latest /path/to/arcade8b   # optional local build
+docker build -t ghcr.io/genjerator/janikoke_arcade:latest /path/to/arcade8b   # optional local build
 docker compose -f docker-compose.prod.yml up -d --remove-orphans
 curl -fsS http://localhost:${APP_PORT:-8080}/healthz   # -> ok
 ```
 
 ## Cloudflare Tunnel ingress
 
-Add the portal hostname to your `cloudflared` config (next to the games):
+Add the portal hostname to your `cloudflared` config (Cabal rides along at `/cabal`):
 ```yaml
 ingress:
   - hostname: janikoke.com
-    service: http://localhost:8080          # this portal (APP_PORT)
-  - hostname: cabal.janikoke.com
-    service: http://localhost:3301          # Cabal game
+    service: http://localhost:8080          # this portal, incl. /cabal (APP_PORT)
   - hostname: majskihrobak.janikoke.com
-    service: http://localhost:3300          # Jumping Jack
+    service: http://localhost:3300          # Jumping Jack (separate deploy)
   - service: http_status:404
 ```
 ```bash

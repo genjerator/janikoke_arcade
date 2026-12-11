@@ -16,6 +16,9 @@
 .env.*
 !.env.example
 
+# Local, private reference of the GitHub Actions secret values — never commit.
+secrets.local.yml
+
 # OS / editor
 .DS_Store
 *.swp

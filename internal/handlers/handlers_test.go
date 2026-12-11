@@ -35,8 +35,9 @@ func testApp(t *testing.T) http.Handler {
 		JumpingJackURL: "https://play.example.test",
 	}
 	staticFS := fstest.MapFS{"static/css/app.css": {Data: []byte("/* css */")}}
+	cabalFS := fstest.MapFS{"index.html": {Data: []byte("<!doctype html><title>Cabal</title>")}}
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
-	return New(cfg, cat, store, staticFS, log).Routes()
+	return New(cfg, cat, store, staticFS, cabalFS, log).Routes()
 }
 
 func get(t *testing.T, h http.Handler, path string, hx bool) *httptest.ResponseRecorder {

@@ -7,7 +7,7 @@ services:
   portal:
     # Written to the exact :<sha> image by the deploy job (APP_IMAGE in .env).
     # Adjust the fallback to match your GHCR repo if you deploy manually.
-    image: ${APP_IMAGE:-ghcr.io/genjerator/arcade8b:latest}
+    image: ${APP_IMAGE:-ghcr.io/genjerator/janikoke_arcade:latest}
     restart: unless-stopped
     env_file:
       - .env
@@ -15,8 +15,8 @@ services:
       # The container always listens on 8080; APP_PORT is only the host binding.
       PORT: "8080"
       APP_ENV: "production"
-      # Do NOT set CABAL_DIR here: in production the portal links out to
-      # cabal.janikoke.com instead of serving the game itself.
+      # Do NOT set CABAL_DIR here: the Cabal game is embedded in the image and
+      # served at /cabal. CABAL_DIR is only a local-dev override (disk build).
     # Host-local only; cloudflared reaches it at http://localhost:${APP_PORT:-8080}
     ports:
       - "127.0.0.1:${APP_PORT:-8080}:8080"

@@ -20,3 +20,11 @@ var ContentFS embed.FS
 //
 //go:embed data
 var DataFS embed.FS
+
+// CabalFS holds the built Cabal (Commando Siege) demo under cabal/, a small
+// static JS game the portal serves at /cabal. Built by commando-siege with
+// base=/cabal/, so a request for /cabal/x maps to the embedded cabal/x.
+// all: keeps dot/underscore-prefixed build files, if any.
+//
+//go:embed all:cabal
+var CabalFS embed.FS

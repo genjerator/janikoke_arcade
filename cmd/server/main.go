@@ -42,7 +42,9 @@ func run(log *slog.Logger) error {
 
 	log.Info("content loaded", "games", len(cat.All()), "posts", len(store.Published()))
 
-	app := handlers.New(cfg, cat, store, arcade.StaticFS, log)
+	// CabalFS embeds the build under cabal/, so a request for /cabal/x maps
+	// straight to cabal/x — the same prefix convention as StaticFS.
+	app := handlers.New(cfg, cat, store, arcade.StaticFS, arcade.CabalFS, log)
 
 	handler := middleware.Chain(
 		app.Routes(),

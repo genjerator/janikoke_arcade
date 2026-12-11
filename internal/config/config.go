@@ -27,9 +27,10 @@ type Config struct {
 	// game (the Meteor.js application). It is never embedded; it is linked to.
 	JumpingJackURL string
 
-	// CabalDir, when set, is a local directory of a built Cabal (Commando Siege)
-	// demo that the portal serves at /cabal for local testing. In production it is
-	// left empty and the catalog's external cabal.janikoke.com URL is used instead.
+	// CabalDir, when set, overrides the embedded Cabal (Commando Siege) build
+	// with a directory on disk, served at /cabal — handy for local dev against a
+	// fresh game build. Left empty (the norm, including production), the portal
+	// serves the build embedded under cabal/.
 	CabalDir string
 
 	// Contact details. Empty values are rendered as "not yet published"
