@@ -123,9 +123,11 @@ jobs:
 
             docker compose -f docker-compose.prod.yml up -d --remove-orphans
 
-            # Health check on the host-local port.
-            set -a; . ./.env; set +a
-            port="${APP_PORT:-8080}"
+            # Health check on the host-local port. Read APP_PORT directly rather
+            # than sourcing .env (values like "SITE_NAME=Janikoke Arcade" contain
+            # spaces and would break `. ./.env`).
+            port="$(grep -E '^APP_PORT=' .env | tail -1 | cut -d= -f2 | tr -d '[:space:]')"
+            port="${port:-8080}"
             ok=0
             for i in $(seq 1 30); do
               if curl -fsS "http://localhost:${port}/healthz" >/dev/null 2>&1; then ok=1; break; fi
