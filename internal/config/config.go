@@ -45,6 +45,12 @@ type Config struct {
 	BingVerification   string
 	GoogleVerification string
 
+	// IndexNowKey enables the IndexNow protocol (Bing, Yandex, Seznam, Naver).
+	// When set, the portal serves the ownership key at /<key>.txt and, on
+	// startup in production, submits every public URL so changes are picked up
+	// fast. Generate one with: openssl rand -hex 16. Empty = disabled.
+	IndexNowKey string
+
 	// Contact details. Empty values are rendered as "not yet published"
 	// rather than invented. Nothing here is fabricated by default.
 	ContactEmail string
@@ -78,6 +84,7 @@ func Load() *Config {
 		AnalyticsID:        getenv("GA_MEASUREMENT_ID", ""),
 		BingVerification:   getenv("BING_SITE_VERIFICATION", ""),
 		GoogleVerification: getenv("GOOGLE_SITE_VERIFICATION", ""),
+		IndexNowKey:        getenv("INDEXNOW_KEY", ""),
 		ContactEmail:       getenv("CONTACT_EMAIL", ""),
 		Env:                getenv("APP_ENV", "development"),
 		Social: SocialLinks{

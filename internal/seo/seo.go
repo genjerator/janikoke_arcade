@@ -4,9 +4,12 @@
 package seo
 
 import (
+	"bytes"
+	"context"
 	"encoding/json"
 	"encoding/xml"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"strconv"
 	"strings"
@@ -124,6 +127,64 @@ func WriteLLMs(w http.ResponseWriter, cfg *config.Config, cat *games.Catalog, st
 	fmt.Fprintf(&b, "- [Sitemap](%s): every indexable page.\n", site.Abs("/sitemap.xml"))
 
 	_, _ = w.Write([]byte(b.String()))
+}
+
+// --- IndexNow --------------------------------------------------------------
+
+// PublicURLs returns every public, indexable absolute URL — the same set the
+// sitemap lists: the static pages, each game page and each published post.
+func PublicURLs(cfg *config.Config, cat *games.Catalog, store *blog.Store) []string {
+	site := view.Site{URL: cfg.SiteURL}
+	urls := []string{
+		site.Abs("/"),
+		site.Abs("/games"),
+		site.Abs("/blog"),
+		site.Abs("/about"),
+		site.Abs("/contact"),
+	}
+	for _, g := range cat.All() {
+		urls = append(urls, site.Abs("/games/"+g.Slug))
+	}
+	for _, p := range store.Published() {
+		urls = append(urls, site.Abs("/blog/"+p.Slug))
+	}
+	return urls
+}
+
+// SubmitIndexNow notifies IndexNow-participating engines (Bing, Yandex, Seznam,
+// Naver) of every public URL. Best-effort and fire-and-forget: any failure is
+// logged, never fatal. No-op when no key is configured.
+func SubmitIndexNow(ctx context.Context, cfg *config.Config, cat *games.Catalog, store *blog.Store, log *slog.Logger) {
+	if cfg.IndexNowKey == "" {
+		return
+	}
+	site := view.Site{URL: cfg.SiteURL}
+	host := strings.TrimPrefix(strings.TrimPrefix(cfg.SiteURL, "https://"), "http://")
+	urls := PublicURLs(cfg, cat, store)
+	body, err := json.Marshal(map[string]any{
+		"host":        host,
+		"key":         cfg.IndexNowKey,
+		"keyLocation": site.Abs("/" + cfg.IndexNowKey + ".txt"),
+		"urlList":     urls,
+	})
+	if err != nil {
+		log.Error("indexnow: marshal", "error", err)
+		return
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, "https://api.indexnow.org/indexnow", bytes.NewReader(body))
+	if err != nil {
+		log.Error("indexnow: request", "error", err)
+		return
+	}
+	req.Header.Set("Content-Type", "application/json; charset=utf-8")
+	client := &http.Client{Timeout: 15 * time.Second}
+	resp, err := client.Do(req)
+	if err != nil {
+		log.Error("indexnow: submit", "error", err)
+		return
+	}
+	defer func() { _ = resp.Body.Close() }()
+	log.Info("indexnow: submitted", "urls", len(urls), "status", resp.StatusCode)
 }
 
 // --- JSON-LD ---------------------------------------------------------------

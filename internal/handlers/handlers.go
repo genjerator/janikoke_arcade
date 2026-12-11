@@ -57,6 +57,14 @@ func (a *App) Routes() http.Handler {
 	mux.HandleFunc("GET /sitemap.xml", a.sitemap)
 	mux.HandleFunc("GET /robots.txt", a.robots)
 	mux.HandleFunc("GET /llms.txt", a.llms)
+	// IndexNow ownership key file at /<key>.txt (only when configured).
+	if a.cfg.IndexNowKey != "" {
+		key := a.cfg.IndexNowKey
+		mux.HandleFunc("GET /"+key+".txt", func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+			_, _ = w.Write([]byte(key))
+		})
+	}
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain")
 		_, _ = w.Write([]byte("ok"))

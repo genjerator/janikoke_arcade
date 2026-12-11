@@ -17,6 +17,7 @@ import (
 	"github.com/janikoke/arcade/internal/games"
 	"github.com/janikoke/arcade/internal/handlers"
 	"github.com/janikoke/arcade/internal/middleware"
+	"github.com/janikoke/arcade/internal/seo"
 )
 
 func main() {
@@ -45,6 +46,16 @@ func run(log *slog.Logger) error {
 	// CabalFS embeds the build under cabal/, so a request for /cabal/x maps
 	// straight to cabal/x — the same prefix convention as StaticFS.
 	app := handlers.New(cfg, cat, store, arcade.StaticFS, arcade.CabalFS, log)
+
+	// Best-effort IndexNow ping on boot: fires on each deploy (when content can
+	// change) so Bing/Yandex re-crawl quickly. Non-blocking; never fatal.
+	if cfg.IndexNowKey != "" {
+		go func() {
+			ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+			defer cancel()
+			seo.SubmitIndexNow(ctx, cfg, cat, store, log)
+		}()
+	}
 
 	handler := middleware.Chain(
 		app.Routes(),
