@@ -11,7 +11,7 @@ import (
 // GamesCatalog renders the full catalog page.
 templ GamesCatalog(site view.Site, meta view.Meta, filters []view.Filter, active string, list []games.Game) {
 	@layouts.Base(site, meta) {
-		@components.PageHeader("The collection", "Games catalog", "Every cabinet in the Janikoke Arcade — both playable right now.")
+		@components.PageHeader("The collection", "Games catalog", "Jumping Jack is playable right now. Cabal is a work-in-progress preview you can sneak a peek at.")
 		<div class="mx-auto max-w-6xl px-4 pb-16">
 			@CatalogBody(filters, active, list)
 		</div>
@@ -87,9 +87,13 @@ templ GameDetail(site view.Site, meta view.Meta, g games.Game, related []games.G
 						}
 					</dl>
 					<div class="mt-6">
-						if g.IsAvailable() && g.ExternalURL != "" {
+						if g.Playable() {
 							<a href={ templ.SafeURL(g.ExternalURL) } rel="noopener" class="btn-primary w-full justify-center">{ g.CTALabel("PLAY GAME") } ▸</a>
-							<p class="mt-2 font-mono text-[0.65rem] text-zx-white/50">Opens the game, hosted independently of this portal.</p>
+							if g.IsPreview() {
+								<p class="mt-2 font-mono text-[0.65rem] text-zx-yellow/70">Work in progress — a sneak peek, not the finished game.</p>
+							} else {
+								<p class="mt-2 font-mono text-[0.65rem] text-zx-white/50">Opens the game, hosted independently of this portal.</p>
+							}
 						} else {
 							<span class="btn-disabled w-full justify-center" aria-disabled="true">Coming soon</span>
 							<p class="mt-2 font-mono text-[0.65rem] text-zx-white/50">This game is not playable yet.</p>

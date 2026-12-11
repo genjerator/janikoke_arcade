@@ -43,8 +43,8 @@
       { "key": "G", "action": "Throw a grenade" }
     ],
     "externalUrl": "/cabal/",
-    "status": "available",
-    "featured": true,
+    "status": "preview",
+    "featured": false,
     "publishedDate": "2026-12-10"
   }
 ]

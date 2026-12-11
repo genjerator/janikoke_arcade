@@ -17,6 +17,9 @@ type Status string
 const (
 	// StatusAvailable means the game is playable now via ExternalURL.
 	StatusAvailable Status = "available"
+	// StatusPreview marks a work-in-progress game: not finished, but you can
+	// still open ExternalURL to try the current build/design.
+	StatusPreview Status = "preview"
 	// StatusComingSoon marks a clearly-unavailable placeholder entry.
 	StatusComingSoon Status = "coming-soon"
 )
@@ -47,15 +50,29 @@ type Control struct {
 	Action string `json:"action"`
 }
 
-// IsAvailable reports whether the game can be played now.
+// IsAvailable reports whether the game is a finished, playable release.
 func (g Game) IsAvailable() bool { return g.Status == StatusAvailable }
+
+// IsPreview reports whether the game is an unfinished work-in-progress that can
+// still be opened to try the current build.
+func (g Game) IsPreview() bool { return g.Status == StatusPreview }
+
+// Playable reports whether a card should link out to the game — either a
+// finished release or a work-in-progress preview — and has somewhere to link.
+func (g Game) Playable() bool {
+	return (g.IsAvailable() || g.IsPreview()) && g.ExternalURL != ""
+}
 
 // StatusLabel returns a human label for the game's status.
 func (g Game) StatusLabel() string {
-	if g.IsAvailable() {
+	switch g.Status {
+	case StatusAvailable:
 		return "AVAILABLE"
+	case StatusPreview:
+		return "WORK IN PROGRESS"
+	default:
+		return "COMING SOON"
 	}
-	return "COMING SOON"
 }
 
 // CTALabel returns the play-button text. Cabal is still in development, so it
@@ -136,9 +153,9 @@ func (c *Catalog) Featured() []Game {
 	return c.filter(func(g Game) bool { return g.Featured })
 }
 
-// ComingSoon returns placeholder entries, in display order.
+// ComingSoon returns placeholder entries (not previews), in display order.
 func (c *Catalog) ComingSoon() []Game {
-	return c.filter(func(g Game) bool { return !g.IsAvailable() })
+	return c.filter(func(g Game) bool { return g.Status == StatusComingSoon })
 }
 
 // Recent returns up to n games by publish date (newest first).

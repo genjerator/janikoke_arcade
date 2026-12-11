@@ -6,14 +6,18 @@ import (
 	"github.com/janikoke/arcade/internal/games"
 )
 
-// StatusBadge shows AVAILABLE / COMING SOON.
+// StatusBadge shows AVAILABLE / WORK IN PROGRESS / COMING SOON.
 templ StatusBadge(g games.Game) {
 	if g.IsAvailable() {
-		<span class="inline-block border border-zx-green px-2 py-0.5 font-mono text-[0.65rem] uppercase tracking-widest text-zx-green">
+		<span class="inline-block border border-zx-green bg-zx-black/70 px-2 py-0.5 font-mono text-[0.65rem] uppercase tracking-widest text-zx-green">
+			{ g.StatusLabel() }
+		</span>
+	} else if g.IsPreview() {
+		<span class="inline-block border border-dashed border-zx-yellow bg-zx-black/70 px-2 py-0.5 font-mono text-[0.65rem] uppercase tracking-widest text-zx-yellow">
 			{ g.StatusLabel() }
 		</span>
 	} else {
-		<span class="inline-block border border-zx-magenta px-2 py-0.5 font-mono text-[0.65rem] uppercase tracking-widest text-zx-magenta">
+		<span class="inline-block border border-zx-magenta bg-zx-black/70 px-2 py-0.5 font-mono text-[0.65rem] uppercase tracking-widest text-zx-magenta">
 			{ g.StatusLabel() }
 		</span>
 	}
@@ -47,7 +51,7 @@ templ GameCard(g games.Game) {
 			</h3>
 			<p class="flex-1 font-sans text-sm text-zx-white/75">{ g.ShortDescription }</p>
 			<div class="flex flex-wrap gap-2 pt-1">
-				if g.IsAvailable() && g.ExternalURL != "" {
+				if g.Playable() {
 					<a href={ templ.SafeURL(g.ExternalURL) } rel="noopener" class="btn-play">{ g.CTALabel("PLAY NOW") } ▸</a>
 					<a href={ templ.SafeURL("/games/" + g.Slug) } class="btn-ghost">Details</a>
 				} else {
@@ -59,14 +63,20 @@ templ GameCard(g games.Game) {
 	</article>
 }
 
-// featureClasses returns the outer classes for a featured-style game card,
-// with an accent border reflecting availability.
+// featureClasses returns the outer classes for a featured-style game card.
+// A finished, playable game gets a thick solid green border so it clearly reads
+// as "play me now"; a work-in-progress preview gets a thin dashed border so it
+// reads as unfinished; anything else keeps the plain coming-soon border.
 func featureClasses(g games.Game) string {
-	base := "game-feature grid min-w-0 grid-cols-1 items-stretch overflow-hidden border-2 bg-zx-black/60 shadow-pixel md:grid-cols-2 "
-	if g.IsAvailable() {
-		return base + "border-zx-yellow"
+	base := "game-feature grid min-w-0 grid-cols-1 items-stretch overflow-hidden bg-zx-black/60 shadow-pixel md:grid-cols-2 "
+	switch {
+	case g.IsAvailable():
+		return base + "border-4 border-zx-green"
+	case g.IsPreview():
+		return base + "border-2 border-dashed border-zx-yellow/70"
+	default:
+		return base + "border-2 border-zx-magenta"
 	}
-	return base + "border-zx-magenta"
 }
 
 // gameLoadScreen renders a ZX Spectrum tape-loading screen (flashing rainbow
@@ -121,7 +131,7 @@ templ GameFeature(g games.Game) {
 			</h3>
 			<p class="font-sans text-zx-white/80">{ g.ShortDescription }</p>
 			<div class="flex flex-wrap gap-3 pt-2">
-				if g.IsAvailable() && g.ExternalURL != "" {
+				if g.Playable() {
 					<a href={ templ.SafeURL(g.ExternalURL) } rel="noopener" class="btn-primary">{ g.CTALabel("PLAY NOW") } ▸</a>
 					<a href={ templ.SafeURL("/games/" + g.Slug) } class="btn-ghost">More about this game</a>
 				} else {
@@ -129,6 +139,9 @@ templ GameFeature(g games.Game) {
 					<span class="btn-disabled" aria-disabled="true">Coming soon</span>
 				}
 			</div>
+			if g.IsPreview() {
+				<p class="font-mono text-[0.65rem] uppercase tracking-widest text-zx-yellow/70">Work in progress — a sneak peek, not the finished game.</p>
+			}
 		</div>
 	</article>
 }
