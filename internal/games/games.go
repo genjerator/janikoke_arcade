@@ -42,6 +42,32 @@ type Game struct {
 	Status           Status    `json:"status"`
 	Featured         bool      `json:"featured"`
 	PublishedDate    string    `json:"publishedDate"` // ISO date (YYYY-MM-DD)
+
+	// MetaTitle and MetaDescription are optional SEO overrides for the game's
+	// own page. MetaTitle, when set, is the full <title> (and OG/Twitter title)
+	// so it can be tuned for a target search query; otherwise the title falls
+	// back to "<Title> — <SiteName>". MetaDescription likewise overrides the
+	// meta description, falling back to ShortDescription.
+	MetaTitle       string `json:"metaTitle,omitempty"`
+	MetaDescription string `json:"metaDescription,omitempty"`
+}
+
+// SEOTitle returns the full page <title>: the MetaTitle override if present,
+// otherwise "<Title> — <siteName>".
+func (g Game) SEOTitle(siteName string) string {
+	if g.MetaTitle != "" {
+		return g.MetaTitle
+	}
+	return g.Title + " — " + siteName
+}
+
+// SEODescription returns the meta description: MetaDescription if set, else the
+// game's short description.
+func (g Game) SEODescription() string {
+	if g.MetaDescription != "" {
+		return g.MetaDescription
+	}
+	return g.ShortDescription
 }
 
 // Control is a single key/action pairing shown on a game page.

@@ -74,15 +74,30 @@ func Recoverer(log *slog.Logger) func(http.Handler) http.Handler {
 // SecurityHeaders sets conservative baseline security headers. The CSP permits
 // only same-origin resources (htmx and app.js are vendored locally); inline
 // styles are allowed because a few decorative elements use style attributes.
-func SecurityHeaders(next http.Handler) http.Handler {
-	const csp = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; " +
-		"script-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		h := w.Header()
-		h.Set("X-Content-Type-Options", "nosniff")
-		h.Set("Referrer-Policy", "strict-origin-when-cross-origin")
-		h.Set("X-Frame-Options", "DENY")
-		h.Set("Content-Security-Policy", csp)
-		next.ServeHTTP(w, r)
-	})
+//
+// When analytics is true, the CSP is widened by exactly the origins Google
+// Analytics 4 needs — the gtag.js loader on googletagmanager.com and the
+// collect beacons on *.google-analytics.com / *.analytics.google.com — and no
+// more. No 'unsafe-inline' for scripts: GA is initialised from app.js.
+func SecurityHeaders(analytics bool) func(http.Handler) http.Handler {
+	script := "script-src 'self'"
+	img := "img-src 'self' data:"
+	connect := "connect-src 'self'"
+	if analytics {
+		script += " https://www.googletagmanager.com"
+		img += " https://www.googletagmanager.com https://*.google-analytics.com"
+		connect += " https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com"
+	}
+	csp := "default-src 'self'; " + img + "; style-src 'self' 'unsafe-inline'; " +
+		script + "; " + connect + "; font-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			h := w.Header()
+			h.Set("X-Content-Type-Options", "nosniff")
+			h.Set("Referrer-Policy", "strict-origin-when-cross-origin")
+			h.Set("X-Frame-Options", "DENY")
+			h.Set("Content-Security-Policy", csp)
+			next.ServeHTTP(w, r)
+		})
+	}
 }

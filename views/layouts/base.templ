@@ -22,6 +22,13 @@ templ Base(site view.Site, meta view.Meta) {
 			}
 			<meta name="theme-color" content="#000000"/>
 			<meta name="generator" content="Janikoke Arcade (Go + templ + HTMX)"/>
+			// Search-engine ownership verification (only when configured).
+			if site.BingVerify != "" {
+				<meta name="msvalidate.01" content={ site.BingVerify }/>
+			}
+			if site.GoogleVerify != "" {
+				<meta name="google-site-verification" content={ site.GoogleVerify }/>
+			}
 			// Open Graph
 			<meta property="og:site_name" content={ site.Name }/>
 			<meta property="og:title" content={ meta.Title }/>
@@ -30,8 +37,10 @@ templ Base(site view.Site, meta view.Meta) {
 			}
 			<meta property="og:type" content={ ogType(meta) }/>
 			<meta property="og:url" content={ site.Abs(meta.Path) }/>
+			<meta property="og:locale" content="en_US"/>
 			if meta.OGImage != "" {
 				<meta property="og:image" content={ site.Abs(meta.OGImage) }/>
+				<meta property="og:image:alt" content={ meta.Title }/>
 			}
 			// Twitter / X card
 			<meta name="twitter:card" content={ twitterCard(meta) }/>
@@ -51,6 +60,13 @@ templ Base(site view.Site, meta view.Meta) {
 			// Structured data
 			for _, ld := range meta.StructuredData {
 				@templ.Raw(`<script type="application/ld+json">` + ld + `</script>`)
+			}
+			// Analytics (Google Analytics 4) — only when GA_MEASUREMENT_ID is set.
+			// No inline script: the id is published as a meta tag and app.js
+			// initialises gtag, so the CSP needs no nonce or 'unsafe-inline'.
+			if site.AnalyticsID != "" {
+				<meta name="ga-id" content={ site.AnalyticsID }/>
+				<script async src={ "https://www.googletagmanager.com/gtag/js?id=" + site.AnalyticsID }></script>
 			}
 		</head>
 		<body class="min-h-full bg-zx-black text-zx-white antialiased flex flex-col">

@@ -6,7 +6,10 @@ package seo
 import (
 	"encoding/json"
 	"encoding/xml"
+	"fmt"
 	"net/http"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/janikoke/arcade/internal/blog"
@@ -71,8 +74,56 @@ func WriteRobots(w http.ResponseWriter, cfg *config.Config) {
 	site := view.Site{URL: cfg.SiteURL}
 	body := "User-agent: *\n" +
 		"Allow: /\n\n" +
-		"Sitemap: " + site.Abs("/sitemap.xml") + "\n"
+		"Sitemap: " + site.Abs("/sitemap.xml") + "\n" +
+		"# AI/LLM guide: " + site.Abs("/llms.txt") + "\n"
 	_, _ = w.Write([]byte(body))
+}
+
+// --- llms.txt --------------------------------------------------------------
+
+// WriteLLMs writes an llms.txt (see llmstxt.org): a curated, Markdown overview
+// of the site for AI assistants and LLM crawlers, with absolute links to the
+// games and articles. It is generated from the live catalog so it stays in sync.
+func WriteLLMs(w http.ResponseWriter, cfg *config.Config, cat *games.Catalog, store *blog.Store) {
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	site := view.Site{Name: cfg.SiteName, URL: cfg.SiteURL}
+
+	var b strings.Builder
+	fmt.Fprintf(&b, "# %s\n\n", site.Name)
+	fmt.Fprintf(&b, "> %s is a reborn 1980s arcade on the modern web. Classic 8-bit games are rebuilt to play instantly in the browser — free, no downloads, no tape to load.\n\n", site.Name)
+	b.WriteString("Site: ")
+	b.WriteString(site.URL)
+	b.WriteString("\n\n")
+
+	b.WriteString("## Games\n\n")
+	for _, g := range cat.All() {
+		state := "playable now, free in the browser"
+		switch {
+		case g.IsPreview():
+			state = "work-in-progress preview"
+		case !g.IsAvailable():
+			state = "coming soon"
+		}
+		desc := g.SEODescription()
+		fmt.Fprintf(&b, "- [%s](%s): %s %s (%s, %s", g.Title, site.Abs("/games/"+g.Slug), desc, "— "+state+".", g.Genre, g.Platform)
+		if g.ReleaseYear > 0 {
+			fmt.Fprintf(&b, ", %d", g.ReleaseYear)
+		}
+		b.WriteString(")\n")
+	}
+
+	if posts := store.Published(); len(posts) > 0 {
+		b.WriteString("\n## Blog\n\n")
+		for _, p := range posts {
+			fmt.Fprintf(&b, "- [%s](%s): %s\n", p.Title, site.Abs("/blog/"+p.Slug), p.Description)
+		}
+	}
+
+	b.WriteString("\n## More\n\n")
+	fmt.Fprintf(&b, "- [About](%s): what %s is and why it was built.\n", site.Abs("/about"), site.Name)
+	fmt.Fprintf(&b, "- [Sitemap](%s): every indexable page.\n", site.Abs("/sitemap.xml"))
+
+	_, _ = w.Write([]byte(b.String()))
 }
 
 // --- JSON-LD ---------------------------------------------------------------
@@ -113,23 +164,44 @@ func OrganizationLD(site view.Site) string {
 	return marshal(org)
 }
 
-// VideoGameLD returns VideoGame JSON-LD for a game page.
+// VideoGameLD returns VideoGame JSON-LD for a game page. Playable games are
+// described as free, single-player and browser-based, with a PlayGameAction, so
+// search engines can present a rich "play online" result.
 func VideoGameLD(site view.Site, g games.Game) string {
 	data := map[string]any{
 		"@context":            "https://schema.org",
 		"@type":               "VideoGame",
 		"name":                g.Title,
-		"description":         g.ShortDescription,
+		"description":         g.SEODescription(),
 		"url":                 site.Abs("/games/" + g.Slug),
 		"genre":               g.Genre,
-		"gamePlatform":        g.Platform,
-		"applicationCategory": "Game",
+		"gamePlatform":        []string{g.Platform, "Web browser"},
+		"operatingSystem":     "Web browser",
+		"applicationCategory": "GameApplication",
+		"playMode":            "SinglePlayer",
+		"inLanguage":          "en",
 	}
 	if g.Thumbnail != "" {
 		data["image"] = site.Abs(g.Thumbnail)
 	}
 	if g.ReleaseYear > 0 {
-		data["datePublished"] = g.ReleaseYear
+		data["datePublished"] = strconv.Itoa(g.ReleaseYear)
+	}
+	if g.Playable() && g.ExternalURL != "" {
+		target := g.ExternalURL
+		if !strings.HasPrefix(target, "http") {
+			target = site.Abs(target)
+		}
+		data["offers"] = map[string]any{
+			"@type":         "Offer",
+			"price":         "0",
+			"priceCurrency": "USD",
+			"availability":  "https://schema.org/InStock",
+		}
+		data["potentialAction"] = map[string]any{
+			"@type":  "PlayGameAction",
+			"target": target,
+		}
 	}
 	return marshal(data)
 }

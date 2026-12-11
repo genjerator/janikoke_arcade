@@ -5,6 +5,7 @@ import (
 	"io/fs"
 	"log/slog"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -55,6 +56,7 @@ func (a *App) Routes() http.Handler {
 	mux.HandleFunc("GET /contact", a.contact)
 	mux.HandleFunc("GET /sitemap.xml", a.sitemap)
 	mux.HandleFunc("GET /robots.txt", a.robots)
+	mux.HandleFunc("GET /llms.txt", a.llms)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain")
 		_, _ = w.Write([]byte("ok"))
@@ -62,7 +64,7 @@ func (a *App) Routes() http.Handler {
 
 	// Static assets with long-lived caching.
 	fileServer := http.FileServerFS(a.staticFS)
-	mux.Handle("GET /static/", cacheControl(fileServer, "public, max-age=86400"))
+	mux.Handle("GET /static/", cacheControl(fileServer, 24*time.Hour))
 
 	// Cabal (Commando Siege) is a small static JS game served in-process at
 	// /cabal (no subdomain). By default it comes from the embedded build in
@@ -70,10 +72,10 @@ func (a *App) Routes() http.Handler {
 	// against an un-embedded build.
 	if a.cfg.CabalDir != "" {
 		cabal := http.StripPrefix("/cabal/", http.FileServer(http.Dir(a.cfg.CabalDir)))
-		mux.Handle("GET /cabal/", cacheControl(cabal, "public, max-age=3600"))
+		mux.Handle("GET /cabal/", cacheControl(cabal, time.Hour))
 	} else {
 		cabal := http.FileServerFS(a.cabalFS)
-		mux.Handle("GET /cabal/", cacheControl(cabal, "public, max-age=3600"))
+		mux.Handle("GET /cabal/", cacheControl(cabal, time.Hour))
 	}
 
 	// Catch-all 404 for anything not matched above.
@@ -90,10 +92,10 @@ func (a *App) home(w http.ResponseWriter, r *http.Request) {
 	posts := a.blog.Latest(3)
 
 	meta := view.Meta{
-		Title:       a.cfg.SiteName + " — Retro arcade. Insert coin? No. Just play.",
-		Description: "A reborn 1980s arcade on the modern web — discover and play reborn 8-bit games, wrapped in the unmistakable glow of a ZX Spectrum loading screen.",
+		Title:       a.cfg.SiteName + " — Play Jumping Jack & retro ZX Spectrum games online",
+		Description: "Play Jumping Jack, the classic ZX Spectrum game, free online in your browser — plus more reborn 8-bit arcade games. No downloads, no tape to load. Insert coin? No. Just play.",
 		Path:        "/",
-		OGImage:     "/static/images/og-default.svg",
+		OGImage:     "/static/images/og-default.png",
 		ShowLoader:  true,
 		StructuredData: []string{
 			seo.WebSiteLD(a.site),
@@ -114,10 +116,10 @@ func (a *App) gamesCatalog(w http.ResponseWriter, r *http.Request) {
 	}
 
 	meta := view.Meta{
-		Title:       "Games — " + a.cfg.SiteName,
-		Description: "Browse the Janikoke Arcade games catalog. Jumping Jack is playable now; more retro games are coming soon.",
+		Title:       "Games — Play Jumping Jack online & more | " + a.cfg.SiteName,
+		Description: "Browse the Janikoke Arcade catalog and play Jumping Jack, the ZX Spectrum classic, free online in your browser. More reborn retro games are on the way.",
 		Path:        "/games", // canonical ignores ?filter to avoid thin duplicate pages
-		OGImage:     "/static/images/og-default.svg",
+		OGImage:     "/static/images/og-default.png",
 		StructuredData: []string{
 			seo.BreadcrumbLD(a.site, [][2]string{{"Home", "/"}, {"Games", "/games"}}),
 		},
@@ -136,8 +138,8 @@ func (a *App) gameDetail(w http.ResponseWriter, r *http.Request) {
 	related := a.resolveAll(a.catalog.Related(slug, 3))
 
 	meta := view.Meta{
-		Title:       g.Title + " — " + a.cfg.SiteName,
-		Description: g.ShortDescription,
+		Title:       g.SEOTitle(a.cfg.SiteName),
+		Description: g.SEODescription(),
 		Path:        "/games/" + g.Slug,
 		OGType:      "website",
 		OGImage:     g.Thumbnail,
@@ -154,7 +156,7 @@ func (a *App) blogList(w http.ResponseWriter, r *http.Request) {
 		Title:       "Blog — " + a.cfg.SiteName,
 		Description: "Development notes from building Janikoke Arcade: engineering, pixel art and retro gaming history.",
 		Path:        "/blog",
-		OGImage:     "/static/images/og-default.svg",
+		OGImage:     "/static/images/og-default.png",
 		StructuredData: []string{
 			seo.BreadcrumbLD(a.site, [][2]string{{"Home", "/"}, {"Blog", "/blog"}}),
 		},
@@ -190,7 +192,7 @@ func (a *App) about(w http.ResponseWriter, r *http.Request) {
 		Title:       "About — " + a.cfg.SiteName,
 		Description: "What Janikoke Arcade is, why we built it, and how the collection will grow over time.",
 		Path:        "/about",
-		OGImage:     "/static/images/og-default.svg",
+		OGImage:     "/static/images/og-default.png",
 	}
 	a.render(w, r, http.StatusOK, pages.About(a.site, meta))
 }
@@ -200,7 +202,7 @@ func (a *App) contact(w http.ResponseWriter, r *http.Request) {
 		Title:       "Contact — " + a.cfg.SiteName,
 		Description: "Get in touch with Janikoke Arcade.",
 		Path:        "/contact",
-		OGImage:     "/static/images/og-default.svg",
+		OGImage:     "/static/images/og-default.png",
 	}
 	a.render(w, r, http.StatusOK, pages.Contact(a.site, meta))
 }
@@ -226,6 +228,10 @@ func (a *App) sitemap(w http.ResponseWriter, r *http.Request) {
 
 func (a *App) robots(w http.ResponseWriter, r *http.Request) {
 	seo.WriteRobots(w, a.cfg)
+}
+
+func (a *App) llms(w http.ResponseWriter, r *http.Request) {
+	seo.WriteLLMs(w, a.cfg, a.catalog, a.blog)
 }
 
 // --- Helpers ---------------------------------------------------------------
@@ -283,9 +289,16 @@ func (a *App) filterGames(active string) []games.Game {
 	}
 }
 
-func cacheControl(h http.Handler, value string) http.Handler {
+// cacheControl sets a long-lived caching policy on a handler's responses. It
+// emits both a modern Cache-Control (max-age) and a matching HTTP/1.0 Expires
+// header (now + maxAge, in GMT) so older proxies and the classic "add Expires
+// headers" audits are satisfied too.
+func cacheControl(h http.Handler, maxAge time.Duration) http.Handler {
+	cc := "public, max-age=" + strconv.Itoa(int(maxAge.Seconds()))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Cache-Control", value)
+		head := w.Header()
+		head.Set("Cache-Control", cc)
+		head.Set("Expires", time.Now().UTC().Add(maxAge).Format(http.TimeFormat))
 		h.ServeHTTP(w, r)
 	})
 }

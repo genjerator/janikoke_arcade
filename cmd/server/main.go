@@ -50,7 +50,7 @@ func run(log *slog.Logger) error {
 		app.Routes(),
 		middleware.Recoverer(log),
 		middleware.Logger(log),
-		middleware.SecurityHeaders,
+		middleware.SecurityHeaders(cfg.AnalyticsID != ""),
 	)
 
 	srv := &http.Server{

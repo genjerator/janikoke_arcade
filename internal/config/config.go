@@ -33,6 +33,18 @@ type Config struct {
 	// serves the build embedded under cabal/.
 	CabalDir string
 
+	// AnalyticsID is a Google Analytics 4 measurement ID (e.g. "G-XXXXXXXXXX").
+	// Empty (the default, including dev) disables analytics entirely: no GA
+	// script is loaded and the CSP stays locked to same-origin.
+	AnalyticsID string
+
+	// Search-engine ownership verification tokens. Each, when set, renders the
+	// corresponding <meta> in the document head. BingVerification is the content
+	// of Bing Webmaster Tools' "msvalidate.01" tag; GoogleVerification is the
+	// Google Search Console "google-site-verification" tag. Empty = not rendered.
+	BingVerification   string
+	GoogleVerification string
+
 	// Contact details. Empty values are rendered as "not yet published"
 	// rather than invented. Nothing here is fabricated by default.
 	ContactEmail string
@@ -57,14 +69,17 @@ type SocialLinks struct {
 // Load reads configuration from the environment, applying defaults.
 func Load() *Config {
 	c := &Config{
-		Addr:           ":" + getenv("PORT", "8080"),
-		SiteURL:        strings.TrimRight(getenv("SITE_URL", "https://janikoke.com"), "/"),
-		SiteName:       getenv("SITE_NAME", "Janikoke Arcade"),
-		SiteTagline:    getenv("SITE_TAGLINE", "Insert coin? No. Just play."),
-		JumpingJackURL: getenv("JUMPING_JACK_URL", "https://play.janikoke.com"),
-		CabalDir:       getenv("CABAL_DIR", ""),
-		ContactEmail:   getenv("CONTACT_EMAIL", ""),
-		Env:            getenv("APP_ENV", "development"),
+		Addr:               ":" + getenv("PORT", "8080"),
+		SiteURL:            strings.TrimRight(getenv("SITE_URL", "https://janikoke.com"), "/"),
+		SiteName:           getenv("SITE_NAME", "Janikoke Arcade"),
+		SiteTagline:        getenv("SITE_TAGLINE", "Insert coin? No. Just play."),
+		JumpingJackURL:     getenv("JUMPING_JACK_URL", "https://play.janikoke.com"),
+		CabalDir:           getenv("CABAL_DIR", ""),
+		AnalyticsID:        getenv("GA_MEASUREMENT_ID", ""),
+		BingVerification:   getenv("BING_SITE_VERIFICATION", ""),
+		GoogleVerification: getenv("GOOGLE_SITE_VERIFICATION", ""),
+		ContactEmail:       getenv("CONTACT_EMAIL", ""),
+		Env:                getenv("APP_ENV", "development"),
 		Social: SocialLinks{
 			GitHub:   getenv("SOCIAL_GITHUB", ""),
 			X:        getenv("SOCIAL_X", ""),

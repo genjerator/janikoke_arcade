@@ -1,6 +1,23 @@
 // Janikoke Arcade — minimal progressive enhancement.
-// The only scripted behaviour is the decorative ZX Spectrum loading screen.
+// The only scripted behaviour is the decorative ZX Spectrum loading screen
+// and (optionally) Google Analytics bootstrapping.
 // Everything else on the site works without JavaScript.
+
+// Google Analytics 4: initialise only if the layout published a measurement id
+// via <meta name="ga-id">. Kept out of the HTML as an inline script so the CSP
+// needs no nonce; the gtag.js loader tag is same-policy (googletagmanager.com).
+(function () {
+  "use strict";
+  var tag = document.querySelector('meta[name="ga-id"]');
+  var id = tag && tag.getAttribute("content");
+  if (!id) return;
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+  window.gtag = gtag;
+  gtag("js", new Date());
+  gtag("config", id);
+})();
+
 (function () {
   "use strict";
 

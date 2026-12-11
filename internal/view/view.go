@@ -19,6 +19,9 @@ type Site struct {
 	Social       config.SocialLinks
 	HasContact   bool
 	ContactEmail string
+	AnalyticsID  string // GA4 measurement ID; empty disables analytics
+	BingVerify   string // Bing Webmaster "msvalidate.01" token; empty = omitted
+	GoogleVerify string // Google Search Console token; empty = omitted
 }
 
 // NewSite builds the site view-model from config.
@@ -31,6 +34,9 @@ func NewSite(cfg *config.Config, year int) Site {
 		Social:       cfg.Social,
 		HasContact:   cfg.HasContact(),
 		ContactEmail: cfg.ContactEmail,
+		AnalyticsID:  cfg.AnalyticsID,
+		BingVerify:   cfg.BingVerification,
+		GoogleVerify: cfg.GoogleVerification,
 	}
 }
 
