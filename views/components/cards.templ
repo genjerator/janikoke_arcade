@@ -1,0 +1,163 @@
+package components
+
+import (
+	"fmt"
+	"github.com/janikoke/arcade/internal/blog"
+	"github.com/janikoke/arcade/internal/games"
+)
+
+// StatusBadge shows AVAILABLE / COMING SOON.
+templ StatusBadge(g games.Game) {
+	if g.IsAvailable() {
+		<span class="inline-block border border-zx-green px-2 py-0.5 font-mono text-[0.65rem] uppercase tracking-widest text-zx-green">
+			{ g.StatusLabel() }
+		</span>
+	} else {
+		<span class="inline-block border border-zx-magenta px-2 py-0.5 font-mono text-[0.65rem] uppercase tracking-widest text-zx-magenta">
+			{ g.StatusLabel() }
+		</span>
+	}
+}
+
+// GameCard is the reusable catalog card for a single game.
+templ GameCard(g games.Game) {
+	<article class="game-card group flex flex-col overflow-hidden">
+		<a href={ templ.SafeURL("/games/" + g.Slug) } class="block focus-visible:outline-none" aria-label={ g.Title }>
+			<div class="relative aspect-[4/3] overflow-hidden border-b-2 border-zx-cyan bg-zx-blue/20">
+				<img
+					src={ g.Thumbnail }
+					alt={ "Cover artwork for " + g.Title }
+					loading="lazy"
+					decoding="async"
+					class="h-full w-full object-cover transition group-hover:scale-105"
+				/>
+				<div class="absolute left-2 top-2">
+					@StatusBadge(g)
+				</div>
+			</div>
+		</a>
+		<div class="flex flex-1 flex-col gap-3 p-4">
+			<div class="flex items-center gap-2 font-mono text-[0.65rem] uppercase tracking-widest text-zx-cyan">
+				<span>{ g.Genre }</span>
+				<span aria-hidden="true">·</span>
+				<span>{ g.Platform }</span>
+			</div>
+			<h3 class="font-pixel text-sm leading-snug text-zx-yellow">
+				<a href={ templ.SafeURL("/games/" + g.Slug) } class="hover:text-zx-white focus-visible:text-zx-white">{ g.Title }</a>
+			</h3>
+			<p class="flex-1 font-sans text-sm text-zx-white/75">{ g.ShortDescription }</p>
+			<div class="flex flex-wrap gap-2 pt-1">
+				if g.IsAvailable() && g.ExternalURL != "" {
+					<a href={ templ.SafeURL(g.ExternalURL) } rel="noopener" class="btn-play">{ g.CTALabel("PLAY NOW") } ▸</a>
+					<a href={ templ.SafeURL("/games/" + g.Slug) } class="btn-ghost">Details</a>
+				} else {
+					<a href={ templ.SafeURL("/games/" + g.Slug) } class="btn-ghost">Details</a>
+					<span class="btn-disabled" aria-disabled="true">Coming soon</span>
+				}
+			</div>
+		</div>
+	</article>
+}
+
+// featureClasses returns the outer classes for a featured-style game card,
+// with an accent border reflecting availability.
+func featureClasses(g games.Game) string {
+	base := "game-feature grid min-w-0 grid-cols-1 items-stretch overflow-hidden border-2 bg-zx-black/60 shadow-pixel md:grid-cols-2 "
+	if g.IsAvailable() {
+		return base + "border-zx-yellow"
+	}
+	return base + "border-zx-magenta"
+}
+
+// gameLoadScreen renders a ZX Spectrum tape-loading screen (flashing rainbow
+// border, title, segmented loader and blinking LOADING...) to use as the cover
+// artwork for a playable game. All of its text is in the ZX Spectrum font.
+templ gameLoadScreen(g games.Game) {
+	<div class="card-ls" aria-hidden="true">
+		<div class="card-ls__screen">
+			<p class="card-ls__sys">LOADING PROGRAM</p>
+			<p class="card-ls__title">{ g.Title }</p>
+			<div class="zx-progress">
+				for i := 0; i < 14; i++ {
+					<span></span>
+				}
+			</div>
+			<p class="card-ls__loading">LOADING...</p>
+			<p class="card-ls__press">
+				{ g.Platform }
+				if g.ReleaseYear > 0 {
+					{ fmt.Sprintf(" · %d", g.ReleaseYear) }
+				}
+			</p>
+		</div>
+	</div>
+}
+
+// GameFeature renders a game as a large, featured-style cabinet: big artwork
+// beside its title, description and actions.
+templ GameFeature(g games.Game) {
+	<article class={ featureClasses(g) }>
+		<a href={ templ.SafeURL("/games/" + g.Slug) } class="group relative block aspect-[4/3] min-w-0 overflow-hidden bg-black md:aspect-auto" aria-label={ g.Title }>
+			<img
+				src={ g.Thumbnail }
+				alt={ "Cover artwork for " + g.Title }
+				loading="lazy"
+				decoding="async"
+				class="absolute inset-0 h-full w-full object-cover transition group-hover:scale-105"
+			/>
+			<div class="scanlines absolute inset-0" aria-hidden="true"></div>
+			<div class="absolute left-3 top-3 z-10">
+				@StatusBadge(g)
+			</div>
+		</a>
+		<div class="flex min-w-0 flex-col justify-center gap-4 p-6">
+			<div class="flex flex-wrap gap-2 font-mono text-xs uppercase tracking-widest text-zx-cyan">
+				<span>{ g.Genre }</span>
+				<span aria-hidden="true">·</span>
+				<span>{ g.Platform }</span>
+			</div>
+			<h3 class="font-pixel text-xl leading-snug text-zx-yellow sm:text-2xl">
+				<a href={ templ.SafeURL("/games/" + g.Slug) } class="hover:text-zx-white focus-visible:text-zx-white">{ g.Title }</a>
+			</h3>
+			<p class="font-sans text-zx-white/80">{ g.ShortDescription }</p>
+			<div class="flex flex-wrap gap-3 pt-2">
+				if g.IsAvailable() && g.ExternalURL != "" {
+					<a href={ templ.SafeURL(g.ExternalURL) } rel="noopener" class="btn-primary">{ g.CTALabel("PLAY NOW") } ▸</a>
+					<a href={ templ.SafeURL("/games/" + g.Slug) } class="btn-ghost">More about this game</a>
+				} else {
+					<a href={ templ.SafeURL("/games/" + g.Slug) } class="btn-ghost">More about this game</a>
+					<span class="btn-disabled" aria-disabled="true">Coming soon</span>
+				}
+			</div>
+		</div>
+	</article>
+}
+
+// PostCard is the reusable blog listing card.
+templ PostCard(p blog.Post) {
+	<article class="post-card group flex flex-col overflow-hidden">
+		<a href={ templ.SafeURL("/blog/" + p.Slug) } class="block" aria-label={ p.Title }>
+			if p.Image != "" {
+				<div class="aspect-[16/9] overflow-hidden border-b-2 border-zx-magenta bg-zx-magenta/10">
+					<img src={ p.Image } alt={ "Illustration for " + p.Title } loading="lazy" decoding="async" class="h-full w-full object-cover transition group-hover:scale-105"/>
+				</div>
+			}
+		</a>
+		<div class="flex flex-1 flex-col gap-3 p-4">
+			<div class="flex flex-wrap items-center gap-2 font-mono text-[0.65rem] uppercase tracking-widest text-zx-cyan">
+				if p.Category != "" {
+					<span class="text-zx-magenta">{ p.Category }</span>
+					<span aria-hidden="true">·</span>
+				}
+				<time datetime={ p.ISODate() }>{ p.DateLabel() }</time>
+				<span aria-hidden="true">·</span>
+				<span>{ fmt.Sprintf("%d min read", p.ReadingMins) }</span>
+			</div>
+			<h3 class="font-pixel text-sm leading-snug text-zx-yellow">
+				<a href={ templ.SafeURL("/blog/" + p.Slug) } class="hover:text-zx-white focus-visible:text-zx-white">{ p.Title }</a>
+			</h3>
+			<p class="flex-1 font-sans text-sm text-zx-white/75">{ p.Description }</p>
+			<a href={ templ.SafeURL("/blog/" + p.Slug) } class="font-mono text-xs uppercase tracking-widest text-zx-cyan hover:text-zx-yellow">Read article ▸</a>
+		</div>
+	</article>
+}

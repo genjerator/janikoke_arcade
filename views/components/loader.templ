@@ -1,0 +1,29 @@
+package components
+
+import "github.com/janikoke/arcade/internal/view"
+
+// LoadingScreen renders the ZX Spectrum-inspired boot overlay: a centred,
+// flashing-bordered "cabinet" (the classic ZX border effect) over a black
+// screen. It is purely decorative — the page beneath is already rendered.
+// app.js dismisses it after a short beat, CSS self-dismisses it even without
+// JavaScript, it is skipped under prefers-reduced-motion, and it shows only
+// once per browsing session.
+templ LoadingScreen(site view.Site) {
+	<div id="zx-loader" class="zx-loader" role="status" aria-live="polite" aria-label="Loading Janikoke Arcade">
+		<div class="zx-spectrum" aria-hidden="true">
+			<div class="zx-screen">
+				<p class="zx-logo">
+					<span class="text-zx-yellow">JANIKOKE</span> <span class="text-zx-cyan">ARCADE</span>
+				</p>
+				<p class="zx-sys">INITIALIZING ARCADE SYSTEM</p>
+				<div class="zx-progress">
+					for i := 0; i < 16; i++ {
+						<span></span>
+					}
+				</div>
+				<p class="zx-loading">LOADING...</p>
+				<small class="zx-press">PRESS ANY KEY</small>
+			</div>
+		</div>
+	</div>
+}

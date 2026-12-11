@@ -1,0 +1,109 @@
+package pages
+
+import (
+	"github.com/janikoke/arcade/internal/view"
+	"github.com/janikoke/arcade/views/components"
+	"github.com/janikoke/arcade/views/layouts"
+)
+
+// About renders the about page.
+templ About(site view.Site, meta view.Meta) {
+	@layouts.Base(site, meta) {
+		@components.PageHeader("Insert coin", "About Janikoke Arcade", "")
+		<div class="prose-zx mx-auto max-w-3xl px-4 pb-16">
+			<p class="font-sans text-lg text-zx-white/85">
+				Janikoke Arcade is a small, independent corner of the web built around one
+				simple idea: the games we grew up with still feel wonderful, and they deserve a
+				front door as charming as they are.
+			</p>
+			<h2 class="mt-10 font-pixel text-base text-zx-yellow">What it is</h2>
+			<p class="mt-3 font-sans text-zx-white/80">
+				It is a portal — a place to discover retro games, read about how they were
+				made, and jump straight into playing them. The games themselves run on their
+				own; the arcade is the neon sign, the cabinet art and the stories around them.
+				The first cabinet on the floor is <strong class="text-zx-cyan">Jumping Jack</strong>,
+				and there is plenty of room for more.
+			</p>
+			<h2 class="mt-10 font-pixel text-base text-zx-yellow">Why we built it</h2>
+			<p class="mt-3 font-sans text-zx-white/80">
+				There is a particular magic to 8-bit games: a striped loading screen, a chunky
+				palette, a single screen you could understand in a glance and fail at for hours.
+				We wanted to bring a little of that feeling back — not as a museum behind glass,
+				but as a place you can actually play, that loads instantly and works on whatever
+				device is in your hand.
+			</p>
+			<h2 class="mt-10 font-pixel text-base text-zx-yellow">How we build</h2>
+			<p class="mt-3 font-sans text-zx-white/80">
+				The portal is deliberately simple under the hood: server-rendered HTML, barely
+				any JavaScript, high contrast, keyboard-friendly, and respectful of reduced-motion
+				settings. Fast and accessible first; decorative flourishes second. That keeps our
+				attention where it belongs — on the games and the pixels.
+			</p>
+			<h2 class="mt-10 font-pixel text-base text-zx-yellow">Where it is going</h2>
+			<p class="mt-3 font-sans text-zx-white/80">
+				This is the beginning. The arcade is designed to grow one game at a time, and the
+				blog will follow along as it does. Pull up a stool — the collection is only going
+				to get bigger.
+			</p>
+			<p class="mt-8">
+				<a href="/games" class="btn-primary">Explore the games ▸</a>
+			</p>
+		</div>
+	}
+}
+
+// Contact renders the contact page using only configured details.
+templ Contact(site view.Site, meta view.Meta) {
+	@layouts.Base(site, meta) {
+		@components.PageHeader("Say hello", "Contact", "Questions, bug reports or just want to talk retro games? Here is how to reach the arcade.")
+		<div class="mx-auto max-w-3xl px-4 pb-16">
+			if site.HasContact {
+				<div class="grid gap-6 sm:grid-cols-2">
+					if site.ContactEmail != "" {
+						<div class="pixel-border p-5">
+							<h2 class="font-mono text-xs uppercase tracking-widest text-zx-cyan">Email</h2>
+							<a class="mt-2 block font-sans text-zx-white hover:text-zx-yellow" href={ templ.SafeURL("mailto:" + site.ContactEmail) }>{ site.ContactEmail }</a>
+						</div>
+					}
+					if links := site.SocialList(); len(links) > 0 {
+						<div class="pixel-border p-5">
+							<h2 class="font-mono text-xs uppercase tracking-widest text-zx-cyan">Elsewhere</h2>
+							<ul class="mt-2 space-y-2 font-sans">
+								for _, l := range links {
+									<li>
+										<a class="inline-flex items-center gap-2 text-zx-white hover:text-zx-yellow" href={ templ.SafeURL(l.URL) } rel="me noopener" target="_blank">
+											@components.SocialIcon(l.Kind)
+											<span>{ l.Label }</span>
+										</a>
+									</li>
+								}
+							</ul>
+						</div>
+					}
+				</div>
+			} else {
+				<div class="pixel-border p-6">
+					<p class="font-mono text-sm text-zx-white/80">
+						Contact channels have not been published yet. They will appear here as soon as
+						they are set up — check back soon.
+					</p>
+				</div>
+			}
+		</div>
+	}
+}
+
+// ErrorPage renders a styled error (used for 404 and 500).
+templ ErrorPage(site view.Site, meta view.Meta, code string, heading string, message string) {
+	@layouts.Base(site, meta) {
+		<section class="mx-auto flex max-w-2xl flex-col items-center gap-6 px-4 py-24 text-center">
+			<p class="font-pixel text-5xl text-zx-magenta sm:text-7xl">{ code }</p>
+			<h1 class="font-pixel text-xl text-zx-yellow">{ heading }</h1>
+			<p class="font-mono text-sm text-zx-white/75">{ message }</p>
+			<div class="flex gap-3">
+				<a href="/" class="btn-primary">Back to arcade</a>
+				<a href="/games" class="btn-ghost">Browse games</a>
+			</div>
+		</section>
+	}
+}

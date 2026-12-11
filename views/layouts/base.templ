@@ -1,0 +1,86 @@
+package layouts
+
+import (
+	"github.com/janikoke/arcade/internal/view"
+	"github.com/janikoke/arcade/views/components"
+)
+
+// Base is the single HTML document shell shared by every page.
+templ Base(site view.Site, meta view.Meta) {
+	<!DOCTYPE html>
+	<html lang="en" class="h-full">
+		<head>
+			<meta charset="utf-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1"/>
+			<title>{ meta.Title }</title>
+			if meta.Description != "" {
+				<meta name="description" content={ meta.Description }/>
+			}
+			<link rel="canonical" href={ site.Abs(meta.Path) }/>
+			if meta.Robots != "" {
+				<meta name="robots" content={ meta.Robots }/>
+			}
+			<meta name="theme-color" content="#000000"/>
+			<meta name="generator" content="Janikoke Arcade (Go + templ + HTMX)"/>
+			// Open Graph
+			<meta property="og:site_name" content={ site.Name }/>
+			<meta property="og:title" content={ meta.Title }/>
+			if meta.Description != "" {
+				<meta property="og:description" content={ meta.Description }/>
+			}
+			<meta property="og:type" content={ ogType(meta) }/>
+			<meta property="og:url" content={ site.Abs(meta.Path) }/>
+			if meta.OGImage != "" {
+				<meta property="og:image" content={ site.Abs(meta.OGImage) }/>
+			}
+			// Twitter / X card
+			<meta name="twitter:card" content={ twitterCard(meta) }/>
+			<meta name="twitter:title" content={ meta.Title }/>
+			if meta.Description != "" {
+				<meta name="twitter:description" content={ meta.Description }/>
+			}
+			if meta.OGImage != "" {
+				<meta name="twitter:image" content={ site.Abs(meta.OGImage) }/>
+			}
+			// Icons
+			<link rel="icon" href="/static/favicon/favicon.svg" type="image/svg+xml"/>
+			<link rel="alternate icon" href="/static/favicon/favicon.ico"/>
+			<link rel="apple-touch-icon" href="/static/favicon/apple-touch-icon.png"/>
+			// Styles
+			<link rel="stylesheet" href="/static/css/app.css"/>
+			// Structured data
+			for _, ld := range meta.StructuredData {
+				@templ.Raw(`<script type="application/ld+json">` + ld + `</script>`)
+			}
+		</head>
+		<body class="min-h-full bg-zx-black text-zx-white antialiased flex flex-col">
+			<a href="#main" class="skip-link">Skip to content</a>
+			<div class="crt" aria-hidden="true"></div>
+			if meta.ShowLoader {
+				@components.LoadingScreen(site)
+			}
+			@components.Nav(site, meta.Path)
+			<main id="main" class="flex-1 w-full">
+				{ children... }
+			</main>
+			@components.Footer(site)
+			// HTMX for progressive partial interactions (links still work without JS).
+			<script src="/static/js/htmx.min.js" defer></script>
+			<script src="/static/js/app.js" defer></script>
+		</body>
+	</html>
+}
+
+func ogType(m view.Meta) string {
+	if m.OGType != "" {
+		return m.OGType
+	}
+	return "website"
+}
+
+func twitterCard(m view.Meta) string {
+	if m.OGImage != "" {
+		return "summary_large_image"
+	}
+	return "summary"
+}

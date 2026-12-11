@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" shape-rendering="crispEdges" font-family="'Courier New',monospace">
+<rect width="400" height="300" fill="#000000"/>
+<rect width="400" height="300" fill="#00FFFF" opacity="0.05"/>
+<rect x="4" y="4" width="392" height="292" fill="none" stroke="#FFFF00" stroke-width="4"/>
+<rect x="10" y="10" width="8" height="8" fill="#FFFF00"/>
+<rect x="382" y="10" width="8" height="8" fill="#FFFF00"/>
+<rect x="10" y="282" width="8" height="8" fill="#FFFF00"/>
+<rect x="382" y="282" width="8" height="8" fill="#FFFF00"/>
+<!-- sky band + distant wall -->
+<rect x="24" y="40" width="352" height="120" fill="#0000FF" opacity="0.35"/>
+<rect x="24" y="150" width="352" height="10" fill="#FF0000" opacity="0.6"/>
+<!-- fortress merlons -->
+<rect x="40" y="132" width="20" height="18" fill="#FF00FF"/>
+<rect x="80" y="132" width="20" height="18" fill="#FF00FF"/>
+<rect x="120" y="132" width="20" height="18" fill="#FF00FF"/>
+<rect x="260" y="132" width="20" height="18" fill="#FF00FF"/>
+<rect x="300" y="132" width="20" height="18" fill="#FF00FF"/>
+<rect x="340" y="132" width="20" height="18" fill="#FF00FF"/>
+<!-- title -->
+<text x="200" y="104" fill="#FFFF00" font-size="56" font-weight="bold" text-anchor="middle" letter-spacing="6">CABAL</text>
+<text x="200" y="128" fill="#00FFFF" font-size="13" text-anchor="middle" letter-spacing="3">RUN · GUN · DIVE</text>
+<!-- ground -->
+<rect x="24" y="200" width="352" height="76" fill="#00FF00" opacity="0.18"/>
+<!-- sandbag cover row -->
+<rect x="60" y="214" width="26" height="12" fill="#FFFF00" opacity="0.7"/>
+<rect x="110" y="214" width="26" height="12" fill="#FFFF00" opacity="0.7"/>
+<rect x="210" y="214" width="26" height="12" fill="#FFFF00" opacity="0.7"/>
+<rect x="300" y="214" width="26" height="12" fill="#FFFF00" opacity="0.7"/>
+<!-- enemy soldier (red) up-field -->
+<rect x="150" y="170" width="8" height="8" fill="#FF0000"/>
+<rect x="148" y="178" width="12" height="12" fill="#FF0000"/>
+<!-- the commando (green), front and centre -->
+<rect x="194" y="236" width="12" height="8" fill="#FFFFFF"/>
+<rect x="190" y="244" width="20" height="18" fill="#00FF00"/>
+<rect x="190" y="262" width="8" height="10" fill="#000000"/>
+<rect x="202" y="262" width="8" height="10" fill="#000000"/>
+<!-- crosshair (cyan) -->
+<rect x="236" y="186" width="20" height="2" fill="#00FFFF"/>
+<rect x="245" y="177" width="2" height="20" fill="#00FFFF"/>
+</svg>

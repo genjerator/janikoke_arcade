@@ -1,0 +1,78 @@
+package pages
+
+import (
+	"fmt"
+	"github.com/janikoke/arcade/internal/blog"
+	"github.com/janikoke/arcade/internal/view"
+	"github.com/janikoke/arcade/views/components"
+	"github.com/janikoke/arcade/views/layouts"
+)
+
+// BlogList renders the article index.
+templ BlogList(site view.Site, meta view.Meta, posts []blog.Post) {
+	@layouts.Base(site, meta) {
+		@components.PageHeader("Dev log", "The Janikoke Arcade blog", "Notes from building the arcade — the engineering, the pixel art and the retro history that inspires it.")
+		<div class="mx-auto max-w-6xl px-4 pb-16">
+			if len(posts) == 0 {
+				<p class="pixel-border p-6 font-mono text-sm text-zx-white/70">No articles published yet. Watch this space.</p>
+			} else {
+				<div class="grid gap-6 sm:grid-cols-2">
+					for _, p := range posts {
+						@components.PostCard(p)
+					}
+				</div>
+			}
+		</div>
+	}
+}
+
+// PostPage renders a single article.
+templ PostPage(site view.Site, meta view.Meta, p blog.Post, related []blog.Post) {
+	@layouts.Base(site, meta) {
+		<article class="mx-auto max-w-3xl px-4 pb-16 pt-10">
+			<nav class="mb-6 font-mono text-xs text-zx-white/60" aria-label="Breadcrumb">
+				<a href="/blog" class="hover:text-zx-cyan">Blog</a>
+				<span aria-hidden="true"> / </span>
+				<span class="text-zx-white">{ p.Title }</span>
+			</nav>
+			<header class="border-b-2 border-zx-magenta pb-6">
+				<div class="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-widest text-zx-cyan">
+					if p.Category != "" {
+						<span class="text-zx-magenta">{ p.Category }</span>
+						<span aria-hidden="true">·</span>
+					}
+					<time datetime={ p.ISODate() }>{ p.DateLabel() }</time>
+					<span aria-hidden="true">·</span>
+					<span>{ fmt.Sprintf("%d min read", p.ReadingMins) }</span>
+				</div>
+				<h1 class="mt-3 font-pixel text-base leading-tight text-zx-yellow sm:text-2xl md:text-3xl">{ p.Title }</h1>
+				if p.Author != "" {
+					<p class="mt-3 font-mono text-xs text-zx-white/60">By { p.Author }</p>
+				}
+			</header>
+			if p.Image != "" {
+				<img src={ p.Image } alt={ "Illustration for " + p.Title } class="mt-6 w-full border-2 border-zx-cyan" decoding="async"/>
+			}
+			<div class="prose-zx mt-8">
+				@templ.Raw(p.HTML)
+			</div>
+			if len(p.Tags) > 0 {
+				<ul class="mt-8 flex flex-wrap gap-2">
+					for _, t := range p.Tags {
+						<li class="pixel-border px-2 py-1 font-mono text-xs text-zx-cyan">#{ t }</li>
+					}
+				</ul>
+			}
+		</article>
+		if len(related) > 0 {
+			<section class="mx-auto max-w-6xl px-4 pb-16">
+				@components.SectionHeading("Keep reading", "Related articles")
+				<div class="grid gap-6 md:grid-cols-3">
+					for _, r := range related {
+						@components.PostCard(r)
+					}
+				</div>
+			</section>
+		}
+	}
+}

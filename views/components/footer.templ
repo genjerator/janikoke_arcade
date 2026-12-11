@@ -1,0 +1,17 @@
+package components
+
+import (
+	"fmt"
+	"github.com/janikoke/arcade/internal/view"
+)
+
+// Footer renders the ZX Spectrum colour band (mirrored order) with a minimal
+// copyright line, framing the foot of every page.
+templ Footer(site view.Site) {
+	<footer class="mt-16 bg-zx-black">
+		<div class="mx-auto max-w-6xl px-4 py-6 text-center font-mono text-xs text-zx-white/60">
+			{ fmt.Sprintf("© %d %s. Insert coin? No. Just play.", site.Year, site.Name) }
+		</div>
+		@StripeBand(true)
+	</footer>
+}

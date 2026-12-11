@@ -1,0 +1,84 @@
+// Command server runs the Janikoke Arcade portal.
+package main
+
+import (
+	"context"
+	"errors"
+	"log/slog"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	arcade "github.com/janikoke/arcade"
+	"github.com/janikoke/arcade/internal/blog"
+	"github.com/janikoke/arcade/internal/config"
+	"github.com/janikoke/arcade/internal/games"
+	"github.com/janikoke/arcade/internal/handlers"
+	"github.com/janikoke/arcade/internal/middleware"
+)
+
+func main() {
+	log := slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo}))
+
+	if err := run(log); err != nil {
+		log.Error("fatal", "error", err)
+		os.Exit(1)
+	}
+}
+
+func run(log *slog.Logger) error {
+	cfg := config.Load()
+
+	cat, err := games.Load(arcade.DataFS, "data/games.json")
+	if err != nil {
+		return err
+	}
+	store, err := blog.Load(arcade.ContentFS, "content/blog")
+	if err != nil {
+		return err
+	}
+
+	log.Info("content loaded", "games", len(cat.All()), "posts", len(store.Published()))
+
+	app := handlers.New(cfg, cat, store, arcade.StaticFS, log)
+
+	handler := middleware.Chain(
+		app.Routes(),
+		middleware.Recoverer(log),
+		middleware.Logger(log),
+		middleware.SecurityHeaders,
+	)
+
+	srv := &http.Server{
+		Addr:              cfg.Addr,
+		Handler:           handler,
+		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       15 * time.Second,
+		WriteTimeout:      30 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+
+	// Graceful shutdown.
+	errCh := make(chan error, 1)
+	go func() {
+		log.Info("server listening", "addr", cfg.Addr, "site", cfg.SiteURL, "env", cfg.Env)
+		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			errCh <- err
+		}
+	}()
+
+	stop := make(chan os.Signal, 1)
+	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
+
+	select {
+	case err := <-errCh:
+		return err
+	case <-stop:
+		log.Info("shutting down")
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		return srv.Shutdown(ctx)
+	}
+}

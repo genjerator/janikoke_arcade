@@ -1,0 +1,13 @@
+package components
+
+// StripeBand renders the ZX Spectrum colour band used to frame the page: a
+// full-width strip filled with the flashing border gradient (the same
+// border-flash effect as the loading screen). Pass reverse=true at the foot of
+// the page so the top and bottom bands flash in opposite phase.
+templ StripeBand(reverse bool) {
+	if reverse {
+		<div class="zx-band zx-band--rev" aria-hidden="true"></div>
+	} else {
+		<div class="zx-band" aria-hidden="true"></div>
+	}
+}

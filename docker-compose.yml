@@ -1,0 +1,42 @@
+# Janikoke Arcade — portal + Caddy reverse proxy.
+#
+# This stack runs ONLY the Go portal and an optional Caddy front end.
+# The Jumping Jack game (play.janikoke.com) is a separate, independent
+# Meteor.js deployment and is intentionally NOT defined here — Caddy merely
+# proxies to it. Never couple the two deployments.
+
+services:
+  portal:
+    build: .
+    image: janikoke-arcade:latest
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # Fallbacks if .env is absent; override in .env for real deployments.
+      PORT: "8080"
+      APP_ENV: "production"
+    expose:
+      - "8080"
+    # Exposed directly on 8080 for local use without Caddy; comment out in prod.
+    ports:
+      - "8080:8080"
+
+  # Optional HTTPS front end. Enable with:  docker compose --profile proxy up
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    profiles: ["proxy"]
+    depends_on:
+      - portal
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

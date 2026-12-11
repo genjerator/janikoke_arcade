@@ -1,0 +1,204 @@
+// Package games provides the data-driven game catalog. Games are loaded once
+// at startup from a JSON file so that adding a game never requires a new
+// template or handler — the same reusable game page renders every entry.
+package games
+
+import (
+	"encoding/json"
+	"fmt"
+	"io/fs"
+	"sort"
+	"strings"
+)
+
+// Status describes whether a game can be played yet.
+type Status string
+
+const (
+	// StatusAvailable means the game is playable now via ExternalURL.
+	StatusAvailable Status = "available"
+	// StatusComingSoon marks a clearly-unavailable placeholder entry.
+	StatusComingSoon Status = "coming-soon"
+)
+
+// Game is the reusable model backing every game page and catalog card.
+type Game struct {
+	ID               string    `json:"id"`
+	Title            string    `json:"title"`
+	Slug             string    `json:"slug"`
+	Description      string    `json:"description"`
+	ShortDescription string    `json:"shortDescription"`
+	Thumbnail        string    `json:"thumbnail"`
+	Screenshots      []string  `json:"screenshots"`
+	Genre            string    `json:"genre"`
+	Platform         string    `json:"platform"`
+	ReleaseYear      int       `json:"releaseYear"`
+	Instructions     string    `json:"instructions"`
+	Controls         []Control `json:"controls"`
+	ExternalURL      string    `json:"externalUrl"`
+	Status           Status    `json:"status"`
+	Featured         bool      `json:"featured"`
+	PublishedDate    string    `json:"publishedDate"` // ISO date (YYYY-MM-DD)
+}
+
+// Control is a single key/action pairing shown on a game page.
+type Control struct {
+	Key    string `json:"key"`
+	Action string `json:"action"`
+}
+
+// IsAvailable reports whether the game can be played now.
+func (g Game) IsAvailable() bool { return g.Status == StatusAvailable }
+
+// StatusLabel returns a human label for the game's status.
+func (g Game) StatusLabel() string {
+	if g.IsAvailable() {
+		return "AVAILABLE"
+	}
+	return "COMING SOON"
+}
+
+// CTALabel returns the play-button text. Cabal is still in development, so it
+// invites a peek at the work-in-progress rather than promising a finished game;
+// other games use the given fallback label.
+func (g Game) CTALabel(fallback string) string {
+	if g.ID == "cabal" {
+		return "SNEAK A PEEK"
+	}
+	return fallback
+}
+
+// Catalog is an in-memory, read-only collection of games with lookups.
+type Catalog struct {
+	all    []Game
+	bySlug map[string]Game
+}
+
+// Load reads and validates the catalog from the given fs path.
+func Load(fsys fs.FS, path string) (*Catalog, error) {
+	data, err := fs.ReadFile(fsys, path)
+	if err != nil {
+		return nil, fmt.Errorf("games: read %s: %w", path, err)
+	}
+	var raw []Game
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return nil, fmt.Errorf("games: parse %s: %w", path, err)
+	}
+	return New(raw)
+}
+
+// New builds a Catalog from an in-memory slice, validating slugs/status.
+func New(raw []Game) (*Catalog, error) {
+	c := &Catalog{bySlug: make(map[string]Game, len(raw))}
+	for i, g := range raw {
+		if g.Slug == "" {
+			return nil, fmt.Errorf("games: entry %d (%q) has empty slug", i, g.Title)
+		}
+		if _, dup := c.bySlug[g.Slug]; dup {
+			return nil, fmt.Errorf("games: duplicate slug %q", g.Slug)
+		}
+		if g.Status == "" {
+			g.Status = StatusComingSoon
+		}
+		c.bySlug[g.Slug] = g
+		c.all = append(c.all, g)
+	}
+	// Stable ordering: featured first, then newest publish date, then title.
+	sort.SliceStable(c.all, func(i, j int) bool {
+		a, b := c.all[i], c.all[j]
+		if a.Featured != b.Featured {
+			return a.Featured
+		}
+		if a.PublishedDate != b.PublishedDate {
+			return a.PublishedDate > b.PublishedDate
+		}
+		return a.Title < b.Title
+	})
+	return c, nil
+}
+
+// All returns every game in display order.
+func (c *Catalog) All() []Game { return append([]Game(nil), c.all...) }
+
+// Get returns a game by slug.
+func (c *Catalog) Get(slug string) (Game, bool) {
+	g, ok := c.bySlug[slug]
+	return g, ok
+}
+
+// Available returns only playable games, in display order.
+func (c *Catalog) Available() []Game {
+	return c.filter(func(g Game) bool { return g.IsAvailable() })
+}
+
+// Featured returns games flagged as featured, in display order.
+func (c *Catalog) Featured() []Game {
+	return c.filter(func(g Game) bool { return g.Featured })
+}
+
+// ComingSoon returns placeholder entries, in display order.
+func (c *Catalog) ComingSoon() []Game {
+	return c.filter(func(g Game) bool { return !g.IsAvailable() })
+}
+
+// Recent returns up to n games by publish date (newest first).
+func (c *Catalog) Recent(n int) []Game {
+	out := append([]Game(nil), c.all...)
+	sort.SliceStable(out, func(i, j int) bool {
+		return out[i].PublishedDate > out[j].PublishedDate
+	})
+	if n > 0 && len(out) > n {
+		out = out[:n]
+	}
+	return out
+}
+
+// Related returns up to n other games sharing the given game's genre,
+// falling back to any other games to fill the slots.
+func (c *Catalog) Related(slug string, n int) []Game {
+	base, ok := c.Get(slug)
+	if !ok {
+		return nil
+	}
+	var sameGenre, others []Game
+	for _, g := range c.all {
+		if g.Slug == slug {
+			continue
+		}
+		if strings.EqualFold(g.Genre, base.Genre) {
+			sameGenre = append(sameGenre, g)
+		} else {
+			others = append(others, g)
+		}
+	}
+	out := append(sameGenre, others...)
+	if n > 0 && len(out) > n {
+		out = out[:n]
+	}
+	return out
+}
+
+// Genres returns the distinct genres present, for filter UIs.
+func (c *Catalog) Genres() []string {
+	seen := map[string]bool{}
+	var out []string
+	for _, g := range c.all {
+		key := strings.ToLower(g.Genre)
+		if g.Genre != "" && !seen[key] {
+			seen[key] = true
+			out = append(out, g.Genre)
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
+func (c *Catalog) filter(keep func(Game) bool) []Game {
+	var out []Game
+	for _, g := range c.all {
+		if keep(g) {
+			out = append(out, g)
+		}
+	}
+	return out
+}

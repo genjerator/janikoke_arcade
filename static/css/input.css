@@ -1,0 +1,651 @@
+@import "tailwindcss";
+
+/* Scan the templ views for class names. */
+@source "../../views";
+
+/* ---- Design tokens: the ZX Spectrum palette ---- */
+@theme {
+  --color-zx-black: #000000;
+  --color-zx-white: #ffffff;
+  --color-zx-cyan: #00ffff;
+  --color-zx-blue: #0000ff;
+  --color-zx-red: #ff0000;
+  --color-zx-magenta: #ff00ff;
+  --color-zx-green: #00ff00;
+  --color-zx-yellow: #ffff00;
+
+  --font-pixel: "ZX Spectrum", "Press Start 2P", ui-monospace, monospace;
+  --font-mono: "VT323", ui-monospace, "SFMono-Regular", monospace;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
+
+  --shadow-pixel: 4px 4px 0 0 rgba(0, 0, 0, 0.9);
+}
+
+/* ---- Vendored fonts (self-hosted, no third-party requests) ---- */
+/* Authentic Sinclair ZX Spectrum system typeface.
+   "Spectrum" font by DamienG — https://damieng.com/zx-origins
+   Licence permits embedding the font file on a site; files must not be re-hosted for download. */
+@font-face {
+  font-family: "ZX Spectrum";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/static/fonts/zx-spectrum.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Press Start 2P";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/static/fonts/press-start-2p-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "VT323";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/static/fonts/vt323-latin.woff2") format("woff2");
+}
+
+/* VT323 is quite small per em; bump its base size wherever it's used. */
+.font-mono {
+  font-size: 1.15em;
+  line-height: 1.4;
+}
+
+/* Press Start 2P is a wide fixed-width face: never let a long word push the
+   layout past the viewport on very narrow screens. */
+.font-pixel {
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* ---- Base ---- */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+  body {
+    background-image:
+      radial-gradient(circle at 50% -10%, rgba(0, 0, 255, 0.18), transparent 55%);
+    background-attachment: fixed;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-zx-yellow);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-zx-magenta);
+    color: #000;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+/* ---- Components ---- */
+@layer components {
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 100;
+    background: var(--color-zx-yellow);
+    color: #000;
+    padding: 0.5rem 1rem;
+    font-family: var(--font-mono);
+  }
+  .skip-link:focus {
+    left: 0.5rem;
+    top: 0.5rem;
+  }
+
+  .pixel-border {
+    border: 2px solid var(--color-zx-cyan);
+    box-shadow: var(--shadow-pixel);
+  }
+
+  /* Buttons */
+  .btn-primary,
+  .btn-play,
+  .btn-ghost,
+  .btn-disabled {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 1.05rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 0.6rem 1.1rem;
+    border: 2px solid transparent;
+    transition: transform 0.08s ease, background 0.12s ease, color 0.12s ease;
+  }
+  .btn-primary {
+    background: var(--color-zx-yellow);
+    color: #000;
+    border-color: var(--color-zx-yellow);
+    box-shadow: var(--shadow-pixel);
+  }
+  .btn-primary:hover {
+    background: var(--color-zx-cyan);
+    border-color: var(--color-zx-cyan);
+  }
+  .btn-primary:active {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+  }
+  .btn-play {
+    background: var(--color-zx-green);
+    color: #000;
+    border-color: var(--color-zx-green);
+  }
+  .btn-play:hover {
+    background: var(--color-zx-yellow);
+    border-color: var(--color-zx-yellow);
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--color-zx-cyan);
+    border-color: var(--color-zx-cyan);
+  }
+  .btn-ghost:hover {
+    background: var(--color-zx-cyan);
+    color: #000;
+  }
+  .btn-disabled {
+    background: transparent;
+    color: rgba(255, 255, 255, 0.45);
+    border-color: rgba(255, 255, 255, 0.25);
+    cursor: not-allowed;
+  }
+
+  .footer-link {
+    color: rgba(255, 255, 255, 0.75);
+    transition: color 0.12s ease;
+  }
+  .footer-link:hover {
+    color: var(--color-zx-yellow);
+  }
+
+  /* Cards */
+  .game-card,
+  .post-card {
+    background: rgba(0, 0, 0, 0.6);
+    border: 2px solid var(--color-zx-cyan);
+    box-shadow: var(--shadow-pixel);
+    transition: transform 0.12s ease, border-color 0.12s ease;
+  }
+  .game-card:hover,
+  .post-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--color-zx-yellow);
+  }
+  .post-card {
+    border-color: var(--color-zx-magenta);
+  }
+  .post-card:hover {
+    border-color: var(--color-zx-yellow);
+  }
+}
+
+/* ---- ZX Spectrum stripe band (page header / footer frame) ----
+   Separate coloured lines with a 3px black gap between them. Flashes between two
+   colour orders for the first ~3s on load, then holds static. The footer band
+   runs in opposite phase. (Distinct from the loader's solid zx-border-flash.) */
+.zx-band {
+  height: clamp(44px, 10vw, 78px);
+  width: 100%;
+  background: repeating-linear-gradient(
+    to bottom,
+    #00ffff 0 10px, #000 10px 13px,
+    #0000ff 13px 23px, #000 23px 26px,
+    #ff0000 26px 36px, #000 36px 39px,
+    #ffff00 39px 49px, #000 49px 52px,
+    #00ff00 52px 62px, #000 62px 65px,
+    #ff00ff 65px 75px, #000 75px 78px
+  );
+  /* Flash only for the first ~3s on load, then hold a static band. */
+  animation: zx-band-flash 0.5s steps(1) 6 forwards;
+}
+.zx-band--rev {
+  animation-delay: -0.25s;
+}
+@keyframes zx-band-flash {
+  0%,
+  49% {
+    background: repeating-linear-gradient(
+      to bottom,
+      #00ffff 0 10px, #000 10px 13px,
+      #0000ff 13px 23px, #000 23px 26px,
+      #ff0000 26px 36px, #000 36px 39px,
+      #ffff00 39px 49px, #000 49px 52px,
+      #00ff00 52px 62px, #000 62px 65px,
+      #ff00ff 65px 75px, #000 75px 78px
+    );
+  }
+  50%,
+  100% {
+    background: repeating-linear-gradient(
+      to bottom,
+      #0000ff 0 10px, #000 10px 13px,
+      #00ffff 13px 23px, #000 23px 26px,
+      #ffff00 26px 36px, #000 36px 39px,
+      #ff00ff 39px 49px, #000 49px 52px,
+      #ff0000 52px 62px, #000 62px 65px,
+      #00ff00 65px 75px, #000 75px 78px
+    );
+  }
+}
+
+/* ---- CRT + scanline effects ---- */
+.crt {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.22) 3px,
+    rgba(0, 0, 0, 0) 4px
+  );
+  mix-blend-mode: multiply;
+}
+.scanlines {
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.3) 3px
+  );
+}
+.scanband {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.12;
+  background: repeating-linear-gradient(
+    120deg,
+    var(--color-zx-red) 0 8px,
+    var(--color-zx-yellow) 8px 16px,
+    var(--color-zx-green) 16px 24px,
+    var(--color-zx-cyan) 24px 32px
+  );
+}
+
+/* ---- Blinking "now playing" dot ---- */
+.blink {
+  animation: zx-blink 1.1s steps(1) infinite;
+}
+@keyframes zx-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+/* ---- Loading screen: ZX Spectrum boot ---- */
+.is-booting {
+  overflow: hidden;
+}
+/* Full-screen black overlay that centres the flashing "cabinet". */
+.zx-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  background: #000;
+  padding: 1.25rem;
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+  /* Self-dismiss even without JavaScript: the overlay is a decorative beat,
+     never a gate. JS can remove it sooner (repeat visits); CSS guarantees it
+     never traps a no-JS visitor. */
+  animation: zx-loader-hide 0.45s ease 2.6s forwards;
+}
+@keyframes zx-loader-hide {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.zx-loader--done {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* The flashing bordered cabinet. The classic ZX border effect lives in the
+   padding frame; the inner black screen covers the centre, so only the frame
+   shows the alternating colour stripes. */
+.zx-spectrum {
+  width: min(92vw, 640px);
+  aspect-ratio: 4 / 3;
+  padding: clamp(14px, 3.5vw, 26px);
+  background: #000;
+  animation: zx-border-flash 0.45s steps(1) infinite;
+}
+@keyframes zx-border-flash {
+  0%,
+  49% {
+    background: repeating-linear-gradient(
+      to bottom,
+      #00ffff 0 8px,
+      #0000ff 8px 16px,
+      #ff0000 16px 24px,
+      #ffff00 24px 32px,
+      #00ff00 32px 40px,
+      #ff00ff 40px 48px
+    );
+  }
+  50%,
+  100% {
+    background: repeating-linear-gradient(
+      to bottom,
+      #0000ff 0 8px,
+      #00ffff 8px 16px,
+      #ffff00 16px 24px,
+      #ff00ff 24px 32px,
+      #ff0000 32px 40px,
+      #00ff00 40px 48px
+    );
+  }
+}
+.zx-screen {
+  width: 100%;
+  height: 100%;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: clamp(12px, 3vh, 26px);
+  padding: 1rem;
+}
+/* ---- Game card: all text typeset in the ZX Spectrum font only ---- */
+.game-feature,
+.game-feature * {
+  font-family: var(--font-pixel);
+  /* The ZX font is monospace and already roomy; drop extra tracking so long
+     labels don't overflow narrow screens. */
+  letter-spacing: normal;
+}
+/* Let long button labels wrap instead of forcing horizontal overflow. */
+.game-feature .btn-primary,
+.game-feature .btn-play,
+.game-feature .btn-ghost,
+.game-feature .btn-disabled {
+  display: inline-block;
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+}
+
+/* ---- ZX tape-loading screen used as a playable game's cover inside a card ---- */
+.card-ls {
+  position: absolute;
+  inset: 0;
+  padding: clamp(8px, 3%, 18px);
+  background: #000;
+  /* Flash the rainbow border for ~3s on load, then hold it static. */
+  animation: zx-border-flash 0.45s steps(1) 6 forwards;
+}
+.card-ls__screen {
+  width: 100%;
+  height: 100%;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: clamp(8px, 4%, 22px);
+  padding: 8%;
+}
+.card-ls__sys {
+  font-size: clamp(9px, 1.9vw, 13px);
+  letter-spacing: 1px;
+  color: var(--color-zx-white);
+}
+.card-ls__title {
+  max-width: 100%;
+  font-size: clamp(15px, 4.4vw, 32px);
+  line-height: 1.25;
+  color: var(--color-zx-yellow);
+  overflow-wrap: break-word;
+}
+.card-ls__loading {
+  font-size: clamp(11px, 2.4vw, 15px);
+  letter-spacing: 2px;
+  color: var(--color-zx-green);
+  animation: zx-loading-blink 0.7s steps(1) infinite;
+}
+.card-ls__press {
+  font-size: clamp(8px, 1.7vw, 12px);
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.zx-logo {
+  font-family: var(--font-pixel);
+  font-size: clamp(16px, 5vw, 34px);
+  line-height: 1.4;
+  letter-spacing: 2px;
+}
+.zx-sys {
+  font-family: var(--font-mono);
+  color: var(--color-zx-white);
+  font-size: clamp(14px, 3.8vw, 20px);
+  letter-spacing: 1px;
+}
+.zx-loading {
+  font-family: var(--font-mono);
+  color: var(--color-zx-green);
+  font-size: clamp(15px, 4vw, 22px);
+  letter-spacing: 2px;
+  animation: zx-loading-blink 0.7s steps(1) infinite;
+}
+@keyframes zx-loading-blink {
+  50% {
+    visibility: hidden;
+  }
+}
+.zx-press {
+  font-family: var(--font-mono);
+  color: rgba(255, 255, 255, 0.55);
+  font-size: clamp(12px, 3.2vw, 16px);
+  letter-spacing: 3px;
+}
+/* Segmented progress bar that fills left to right on a loop. */
+.zx-progress {
+  display: flex;
+  gap: 3px;
+  width: 78%;
+  height: clamp(16px, 3.4vh, 22px);
+  padding: 2px;
+  border: 1px solid rgba(0, 255, 255, 0.3);
+}
+.zx-progress span {
+  flex: 1;
+  background: var(--color-zx-cyan);
+  opacity: 0.22;
+  animation: zx-fill 1.8s steps(1) infinite;
+}
+.zx-progress span:nth-child(1) {
+  animation-delay: 0s;
+}
+.zx-progress span:nth-child(2) {
+  animation-delay: 0.08s;
+}
+.zx-progress span:nth-child(3) {
+  animation-delay: 0.16s;
+}
+.zx-progress span:nth-child(4) {
+  animation-delay: 0.24s;
+}
+.zx-progress span:nth-child(5) {
+  animation-delay: 0.32s;
+}
+.zx-progress span:nth-child(6) {
+  animation-delay: 0.4s;
+}
+.zx-progress span:nth-child(7) {
+  animation-delay: 0.48s;
+}
+.zx-progress span:nth-child(8) {
+  animation-delay: 0.56s;
+}
+.zx-progress span:nth-child(9) {
+  animation-delay: 0.64s;
+}
+.zx-progress span:nth-child(10) {
+  animation-delay: 0.72s;
+}
+.zx-progress span:nth-child(11) {
+  animation-delay: 0.8s;
+}
+.zx-progress span:nth-child(12) {
+  animation-delay: 0.88s;
+}
+.zx-progress span:nth-child(13) {
+  animation-delay: 0.96s;
+}
+.zx-progress span:nth-child(14) {
+  animation-delay: 1.04s;
+}
+.zx-progress span:nth-child(15) {
+  animation-delay: 1.12s;
+}
+.zx-progress span:nth-child(16) {
+  animation-delay: 1.2s;
+}
+@keyframes zx-fill {
+  0%,
+  72% {
+    opacity: 1;
+  }
+  73%,
+  100% {
+    opacity: 0.22;
+  }
+}
+
+/* ---- Article typography (readable sans body, retro headings) ---- */
+.prose-zx {
+  font-family: var(--font-sans);
+  color: rgba(255, 255, 255, 0.85);
+  line-height: 1.7;
+}
+.prose-zx h1,
+.prose-zx h2,
+.prose-zx h3 {
+  font-family: var(--font-pixel);
+  color: var(--color-zx-yellow);
+  line-height: 1.5;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+/* Mobile-first: pixel headings start compact, then grow on wider screens so
+   long Markdown headings don't dominate a phone screen. */
+.prose-zx h2 {
+  font-size: 0.82rem;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+}
+.prose-zx h3 {
+  font-size: 0.75rem;
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+@media (min-width: 640px) {
+  .prose-zx h2 {
+    font-size: 1.05rem;
+    margin-top: 2.25rem;
+  }
+  .prose-zx h3 {
+    font-size: 0.9rem;
+    margin-top: 1.75rem;
+  }
+}
+.prose-zx p {
+  margin-bottom: 1.1rem;
+}
+.prose-zx a {
+  color: var(--color-zx-cyan);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prose-zx a:hover {
+  color: var(--color-zx-yellow);
+}
+.prose-zx strong {
+  color: #fff;
+}
+.prose-zx ul,
+.prose-zx ol {
+  margin: 0 0 1.1rem 1.25rem;
+}
+.prose-zx ul {
+  list-style: square;
+}
+.prose-zx ol {
+  list-style: decimal;
+}
+.prose-zx li {
+  margin-bottom: 0.4rem;
+}
+.prose-zx blockquote {
+  border-left: 3px solid var(--color-zx-magenta);
+  padding-left: 1rem;
+  margin: 1.25rem 0;
+  color: rgba(255, 255, 255, 0.7);
+  font-style: italic;
+}
+.prose-zx code {
+  font-family: var(--font-mono);
+  font-size: 1.1em;
+  background: rgba(0, 255, 255, 0.12);
+  color: var(--color-zx-cyan);
+  padding: 0.1rem 0.35rem;
+}
+.prose-zx pre {
+  background: #05060a;
+  border: 2px solid var(--color-zx-cyan);
+  padding: 1rem;
+  overflow-x: auto;
+  margin: 1.25rem 0;
+}
+.prose-zx pre code {
+  background: none;
+  color: var(--color-zx-green);
+  padding: 0;
+  font-size: 1rem;
+}
+.prose-zx img {
+  border: 2px solid var(--color-zx-cyan);
+  margin: 1.25rem 0;
+}
+
+/* ---- Respect reduced-motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  /* Reduced motion: the loading screen does not play at all. */
+  .zx-loader {
+    animation: none;
+    opacity: 0;
+    visibility: hidden;
+  }
+}

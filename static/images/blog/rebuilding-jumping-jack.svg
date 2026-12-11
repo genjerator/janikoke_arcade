@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" width="480" height="270" shape-rendering="crispEdges" font-family="'Courier New',monospace">
+<rect width="480" height="270" fill="#000000"/>
+<rect width="480" height="270" fill="#FFFF00" opacity="0.06"/>
+<rect x="4" y="4" width="472" height="262" fill="none" stroke="#FFFF00" stroke-width="4"/>
+<rect x="10" y="10" width="8" height="8" fill="#FFFF00"/>
+<rect x="462" y="10" width="8" height="8" fill="#FFFF00"/>
+<rect x="10" y="252" width="8" height="8" fill="#FFFF00"/>
+<rect x="462" y="252" width="8" height="8" fill="#FFFF00"/>
+<rect x="57" y="54" width="86" height="6" fill="#FF0000"/>
+<rect x="336" y="86" width="86" height="6" fill="#FF00FF"/>
+<rect x="144" y="118" width="192" height="6" fill="#00FFFF"/>
+<rect x="240" y="75" width="6" height="6" fill="#FFFF00"/>
+<rect x="234" y="81" width="6" height="6" fill="#FFFF00"/>
+<rect x="240" y="81" width="6" height="6" fill="#FFFF00"/>
+<rect x="246" y="81" width="6" height="6" fill="#FFFF00"/>
+<rect x="228" y="87" width="6" height="6" fill="#00FF00"/>
+<rect x="240" y="87" width="6" height="6" fill="#FFFFFF"/>
+<rect x="252" y="87" width="6" height="6" fill="#00FF00"/>
+<rect x="240" y="93" width="6" height="6" fill="#FFFFFF"/>
+<rect x="234" y="99" width="6" height="6" fill="#0000FF"/>
+<rect x="246" y="99" width="6" height="6" fill="#0000FF"/>
+<rect width="480" height="270" fill="url(#sl)" opacity="0.25"/>
+<defs><pattern id="sl" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#000000" opacity="0"/><rect y="2" width="4" height="1" fill="#000000"/></pattern></defs>
+<text x="240" y="167" fill="#FFFF00" font-size="36" font-weight="bold" text-anchor="middle" letter-spacing="1">JUMPING JACK</text>
+<text x="240" y="209" fill="#00FFFF" font-size="16" text-anchor="middle" letter-spacing="2">GAME DEV</text>
+</svg>

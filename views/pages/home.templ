@@ -1,0 +1,25 @@
+package pages
+
+import (
+	"github.com/janikoke/arcade/internal/blog"
+	"github.com/janikoke/arcade/internal/games"
+	"github.com/janikoke/arcade/internal/view"
+	"github.com/janikoke/arcade/views/components"
+	"github.com/janikoke/arcade/views/layouts"
+)
+
+// Home renders the arcade entrance.
+templ Home(site view.Site, meta view.Meta, featured games.Game, collection []games.Game, posts []blog.Post) {
+	@layouts.Base(site, meta) {
+		// Accessible/SEO page heading kept even though the visual hero was removed.
+		<h1 class="sr-only">Janikoke Arcade — retro gaming portal</h1>
+		// Games — each shown as a large featured-style cabinet.
+		<section class="mx-auto max-w-6xl px-4 pb-16 pt-12">
+			<div class="flex flex-col gap-8">
+				for _, g := range collection {
+					@components.GameFeature(g)
+				}
+			</div>
+		</section>
+	}
+}

@@ -1,0 +1,24 @@
+package components
+
+// SectionHeading renders a consistent section title with a mono kicker.
+templ SectionHeading(kicker, title string) {
+	<div class="mb-6 flex flex-col gap-1">
+		if kicker != "" {
+			<span class="font-mono text-xs uppercase tracking-[0.3em] text-zx-cyan">{ kicker }</span>
+		}
+		<h2 class="font-pixel text-sm text-zx-yellow sm:text-base md:text-lg">{ title }</h2>
+	</div>
+}
+
+// PageHeader is the standard top block for interior pages.
+templ PageHeader(kicker, title, intro string) {
+	<header class="mx-auto max-w-6xl px-4 pb-6 pt-12">
+		if kicker != "" {
+			<span class="font-mono text-xs uppercase tracking-[0.3em] text-zx-cyan">{ kicker }</span>
+		}
+		<h1 class="mt-2 font-pixel text-base text-zx-yellow sm:text-xl md:text-2xl">{ title }</h1>
+		if intro != "" {
+			<p class="mt-4 max-w-2xl font-sans text-zx-white/75">{ intro }</p>
+		}
+	</header>
+}

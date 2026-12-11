@@ -1,0 +1,23 @@
+# Build artefacts
+/bin/
+/arcade
+
+# Generated templ code (regenerated from .templ via `make generate`)
+*_templ.go
+
+# Generated Tailwind output (regenerated via `make css`)
+/static/css/app.css
+
+# Node
+/node_modules/
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+*.swp
+.idea/
+.vscode/

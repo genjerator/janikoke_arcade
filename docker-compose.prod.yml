@@ -1,0 +1,22 @@
+# Production stack for the VPS. The portal listens on 127.0.0.1:APP_PORT only; a
+# Cloudflare Tunnel (cloudflared on the server) forwards janikoke.com to it and
+# provides HTTPS. No ports are open to the internet, and there is no database.
+# Lives in the app dir (default /opt/janikoke-arcade) next to a .env.
+# Deployed by .github/workflows/ci-cd.yml.
+services:
+  portal:
+    # Written to the exact :<sha> image by the deploy job (APP_IMAGE in .env).
+    # Adjust the fallback to match your GHCR repo if you deploy manually.
+    image: ${APP_IMAGE:-ghcr.io/genjerator/arcade8b:latest}
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # The container always listens on 8080; APP_PORT is only the host binding.
+      PORT: "8080"
+      APP_ENV: "production"
+      # Do NOT set CABAL_DIR here: in production the portal links out to
+      # cabal.janikoke.com instead of serving the game itself.
+    # Host-local only; cloudflared reaches it at http://localhost:${APP_PORT:-8080}
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"

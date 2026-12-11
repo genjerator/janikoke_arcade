@@ -1,0 +1,60 @@
+package components
+
+import "github.com/janikoke/arcade/internal/view"
+
+// Nav renders the primary responsive navigation bar.
+templ Nav(site view.Site, path string) {
+	<header class="sticky top-0 z-40 bg-zx-black/95 backdrop-blur">
+		@StripeBand(false)
+		<nav class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3" aria-label="Primary">
+			<a href="/" class="group flex items-center gap-3" aria-label={ site.Name + " home" }>
+				@Logo()
+				<span class="font-pixel text-sm leading-none text-zx-yellow sm:text-base">
+					JANIKOKE
+					<span class="text-zx-cyan">ARCADE</span>
+				</span>
+			</a>
+			// Desktop nav
+			<ul class="hidden items-center gap-1 md:flex">
+				for _, item := range view.Nav() {
+					<li>
+						@navLink(item, path)
+					</li>
+				}
+			</ul>
+			// Mobile nav — native disclosure, works without JavaScript
+			<details class="relative md:hidden">
+				<summary class="pixel-border flex cursor-pointer list-none items-center gap-2 px-3 py-2 font-mono text-xs text-zx-cyan">
+					<span class="sr-only">Toggle menu</span>
+					<span aria-hidden="true">▣ MENU</span>
+				</summary>
+				<ul class="absolute right-0 mt-2 w-52 border-2 border-zx-cyan bg-zx-black p-2 shadow-pixel">
+					for _, item := range view.Nav() {
+						<li>
+							@navLink(item, path)
+						</li>
+					}
+				</ul>
+			</details>
+		</nav>
+	</header>
+}
+
+templ navLink(item view.NavItem, path string) {
+	if view.IsActive(item.Href, path) {
+		<a
+			href={ templ.SafeURL(item.Href) }
+			aria-current="page"
+			class="block px-3 py-2 font-mono text-sm uppercase tracking-wide text-zx-black bg-zx-yellow"
+		>
+			{ item.Label }
+		</a>
+	} else {
+		<a
+			href={ templ.SafeURL(item.Href) }
+			class="block px-3 py-2 font-mono text-sm uppercase tracking-wide text-zx-white hover:text-zx-yellow focus-visible:text-zx-yellow"
+		>
+			{ item.Label }
+		</a>
+	}
+}

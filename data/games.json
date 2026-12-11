@@ -1,0 +1,50 @@
+[
+  {
+    "id": "jumping-jack",
+    "title": "Jumping Jack",
+    "slug": "jumping-jack",
+    "shortDescription": "Leap up through the gaps and dodge the wandering hazards in this reborn 8-bit platform classic.",
+    "description": "Jumping Jack is a single-screen platform game. Your jolly little hero bounces upward through a stack of walls, and your job is to steer him left or right so he lands cleanly in the gaps rather than smacking his head on the bricks. Between the walls roam a growing cast of hazards — arrows, creatures and other retro nasties — that you must slip past on your way to the top. Clear the screen and the next, faster, busier screen begins. It is a pure, readable arcade idea from the golden age of the 8-bit home computer, rebuilt for the modern web so it plays instantly in your browser with no loading tape required.",
+    "thumbnail": "/static/images/games/jumping-jack-cover.png",
+    "screenshots": [
+      "/static/images/games/jumping-jack-shot-1.svg",
+      "/static/images/games/jumping-jack-shot-2.svg"
+    ],
+    "genre": "Platform",
+    "platform": "ZX Spectrum",
+    "releaseYear": 1983,
+    "instructions": "Guide Jack up through every gap in the walls to clear the screen. Each wall slides sideways, so time your jumps and nudge Jack left or right to drop him into an opening. Touch a wall head-on and you bounce back down; touch a hazard and you lose a life. Clear all the gaps to advance to a tougher screen.",
+    "controls": [
+      { "key": "← / →", "action": "Move Jack left and right" },
+      { "key": "Space", "action": "Jump up to the next wall" },
+      { "key": "P", "action": "Pause the game" }
+    ],
+    "externalUrl": "https://majskihrobak.janikoke.com",
+    "status": "available",
+    "featured": true,
+    "publishedDate": "2026-11-20"
+  },
+  {
+    "id": "cabal",
+    "title": "Cabal",
+    "slug": "cabal",
+    "shortDescription": "Run, gun and dive-roll through a crumbling battlefield in this reborn 8-bit shooting-gallery classic.",
+    "description": "Cabal is a gun-action arcade game played from behind your lone commando. You roam a cursor across the screen to aim and blast waves of enemy soldiers pouring out of the scenery, while your commando strafes along the bottom and dive-rolls out of harm's way. Blow apart the sandbags and buildings for cover and firing lanes, clear each screen's quota, and strut your victory dance before the next, busier screen begins. A pure, readable arcade idea from 1988, rebuilt for the modern web so it plays instantly in your browser.",
+    "thumbnail": "/static/images/games/cabal-cover.png",
+    "screenshots": [],
+    "genre": "Shoot 'em up",
+    "platform": "Arcade",
+    "releaseYear": 1988,
+    "instructions": "Move the cursor to aim; your commando tracks it along the bottom of the screen. Hold fire to shoot into the field, dive-roll to dodge incoming fire, and lob grenades to clear clusters. Destroy enemies to meet each screen's quota and advance. Cover can be shot away for new firing lanes — but so can the enemy's.",
+    "controls": [
+      { "key": "Mouse / Aim", "action": "Move the cursor to aim; the commando follows" },
+      { "key": "Fire", "action": "Shoot toward the cursor" },
+      { "key": "Space", "action": "Dive-roll dodge (brief invulnerability)" },
+      { "key": "G", "action": "Throw a grenade" }
+    ],
+    "externalUrl": "https://cabal.janikoke.com",
+    "status": "available",
+    "featured": true,
+    "publishedDate": "2026-12-10"
+  }
+]

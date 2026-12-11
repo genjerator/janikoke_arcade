@@ -1,0 +1,35 @@
+package components
+
+// Logo is a small pixel-art joystick/arcade mark.
+templ Logo() {
+	<svg viewBox="0 0 16 16" width="28" height="28" aria-hidden="true" class="shrink-0" shape-rendering="crispEdges">
+		<rect x="7" y="1" width="2" height="6" fill="#FF0000"></rect>
+		<rect x="6" y="1" width="1" height="2" fill="#FFFF00"></rect>
+		<rect x="9" y="1" width="1" height="2" fill="#FFFF00"></rect>
+		<rect x="3" y="7" width="10" height="2" fill="#00FFFF"></rect>
+		<rect x="2" y="9" width="12" height="5" fill="#FF00FF"></rect>
+		<rect x="4" y="11" width="2" height="2" fill="#000000"></rect>
+		<rect x="10" y="11" width="2" height="2" fill="#00FF00"></rect>
+	</svg>
+}
+
+// SocialIcon returns a simple labelled glyph for a given network. Glyphs avoid
+// templ-special characters (notably '@', '{', '<').
+templ SocialIcon(kind string) {
+	switch kind {
+		case "github":
+			<span aria-hidden="true" class="font-mono">▣</span>
+		case "x":
+			<span aria-hidden="true" class="font-mono">✕</span>
+		case "mastodon":
+			<span aria-hidden="true" class="font-mono">▶</span>
+		case "discord":
+			<span aria-hidden="true" class="font-mono">◇</span>
+		case "youtube":
+			<span aria-hidden="true" class="font-mono">▷</span>
+		case "itch":
+			<span aria-hidden="true" class="font-mono">▲</span>
+		default:
+			<span aria-hidden="true" class="font-mono">●</span>
+	}
+}

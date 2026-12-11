@@ -1,0 +1,141 @@
+name: CI/CD
+
+# check (always) -> build image & push to GHCR (push to main/master) -> deploy to the VPS
+# over SSH, where docker compose runs it behind a Cloudflare Tunnel. No database.
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  REGISTRY: ghcr.io
+  GO_VERSION: "1.26"
+  TEMPL_VERSION: v0.3.1118
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: true
+      - name: Install templ
+        run: go install github.com/a-h/templ/cmd/templ@${{ env.TEMPL_VERSION }}
+      - name: Generate templ
+        run: templ generate
+      - name: Format check (gofmt, excluding generated code)
+        run: |
+          unformatted=$(gofmt -l $(find . -name '*.go' -not -name '*_templ.go'))
+          if [ -n "$unformatted" ]; then
+            echo "These files need gofmt:"; echo "$unformatted"; exit 1
+          fi
+      - name: Vet
+        run: go vet ./...
+      - name: Test
+        run: go test ./...
+
+  build:
+    needs: check
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.meta.outputs.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Resolve lowercase image name
+        id: meta
+        run: echo "image=${REGISTRY}/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.image }}:${{ github.sha }}
+            ${{ steps.meta.outputs.image }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      packages: read
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    env:
+      IMAGE: ${{ needs.build.outputs.image }}:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy compose file to the server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT || 22 }}
+          source: docker-compose.prod.yml
+          target: ${{ secrets.VPS_APP_DIR || '/opt/janikoke-arcade' }}
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT || 22 }}
+          envs: IMAGE
+          script: |
+            set -euo pipefail
+            APP_DIR="${{ secrets.VPS_APP_DIR || '/opt/janikoke-arcade' }}"
+            cd "$APP_DIR"
+            test -f .env || { echo ".env missing in $APP_DIR (copy .env.production.example)"; exit 1; }
+
+            # Pin the exact image that was just built.
+            if grep -q '^APP_IMAGE=' .env; then
+              sed -i "s#^APP_IMAGE=.*#APP_IMAGE=${IMAGE}#" .env
+            else
+              echo "APP_IMAGE=${IMAGE}" >> .env
+            fi
+
+            # Authenticate to GHCR for the pull, then drop the credential.
+            echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+            docker compose -f docker-compose.prod.yml pull portal
+            docker logout ghcr.io
+
+            docker compose -f docker-compose.prod.yml up -d --remove-orphans
+
+            # Health check on the host-local port.
+            set -a; . ./.env; set +a
+            port="${APP_PORT:-8080}"
+            ok=0
+            for i in $(seq 1 30); do
+              if curl -fsS "http://localhost:${port}/healthz" >/dev/null 2>&1; then ok=1; break; fi
+              sleep 2
+            done
+            if [ "$ok" -ne 1 ]; then
+              echo "Health check failed; last 50 log lines:"
+              docker compose -f docker-compose.prod.yml logs --tail=50 portal
+              exit 1
+            fi
+
+            docker image prune -f
+            echo "Deployed ${IMAGE}"

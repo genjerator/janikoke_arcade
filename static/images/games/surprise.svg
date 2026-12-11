@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" shape-rendering="crispEdges" font-family="'Courier New',monospace">
+  <rect width="400" height="300" fill="#000000"/>
+  <rect width="400" height="300" fill="#FF00FF" opacity="0.06"/>
+  <rect x="4" y="4" width="392" height="292" fill="none" stroke="#FF00FF" stroke-width="4"/>
+  <rect x="10" y="10" width="8" height="8" fill="#FFFF00"/>
+  <rect x="382" y="10" width="8" height="8" fill="#FFFF00"/>
+  <rect x="10" y="282" width="8" height="8" fill="#FFFF00"/>
+  <rect x="382" y="282" width="8" height="8" fill="#FFFF00"/>
+  <!-- big question mark, pixel-built -->
+  <g fill="#00FFFF">
+    <rect x="150" y="70" width="100" height="16"/>
+    <rect x="150" y="70" width="16" height="40"/>
+    <rect x="234" y="70" width="16" height="70"/>
+    <rect x="200" y="124" width="50" height="16"/>
+    <rect x="186" y="140" width="30" height="40"/>
+  </g>
+  <rect x="186" y="196" width="30" height="26" fill="#FFFF00"/>
+  <rect width="400" height="300" fill="url(#sl)" opacity="0.25"/>
+  <defs>
+    <pattern id="sl" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect y="2" width="4" height="1" fill="#000000"/>
+    </pattern>
+  </defs>
+  <text x="200" y="258" fill="#FF00FF" font-size="26" font-weight="bold" text-anchor="middle" letter-spacing="2">SURPRISE</text>
+  <text x="200" y="40" fill="#00FF00" font-size="12" text-anchor="middle" letter-spacing="3">COMING SOON</text>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" width="480" height="270" shape-rendering="crispEdges" font-family="'Courier New',monospace">
+<rect width="480" height="270" fill="#000000"/>
+<rect width="480" height="270" fill="#00FFFF" opacity="0.06"/>
+<rect x="4" y="4" width="472" height="262" fill="none" stroke="#00FFFF" stroke-width="4"/>
+<rect x="10" y="10" width="8" height="8" fill="#FFFF00"/>
+<rect x="462" y="10" width="8" height="8" fill="#FFFF00"/>
+<rect x="10" y="252" width="8" height="8" fill="#FFFF00"/>
+<rect x="462" y="252" width="8" height="8" fill="#FFFF00"/>
+<rect x="120" y="59" width="80" height="48" fill="#00FFFF"/>
+<rect x="200" y="59" width="80" height="48" fill="#00FF00"/>
+<rect x="280" y="59" width="80" height="48" fill="#FFFF00"/>
+<rect width="480" height="270" fill="url(#sl)" opacity="0.25"/>
+<defs><pattern id="sl" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#000000" opacity="0"/><rect y="2" width="4" height="1" fill="#000000"/></pattern></defs>
+<text x="240" y="167" fill="#FFFF00" font-size="36" font-weight="bold" text-anchor="middle" letter-spacing="1">GO + HTMX</text>
+<text x="240" y="209" fill="#00FFFF" font-size="16" text-anchor="middle" letter-spacing="2">DEV LOG</text>
+</svg>
