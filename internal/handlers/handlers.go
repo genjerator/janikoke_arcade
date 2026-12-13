@@ -57,6 +57,7 @@ func (a *App) Routes() http.Handler {
 	mux.HandleFunc("GET /sitemap.xml", a.sitemap)
 	mux.HandleFunc("GET /robots.txt", a.robots)
 	mux.HandleFunc("GET /llms.txt", a.llms)
+	mux.HandleFunc("GET /BingSiteAuth.xml", a.bingSiteAuth)
 	// IndexNow ownership key file at /<key>.txt (only when configured).
 	if a.cfg.IndexNowKey != "" {
 		key := a.cfg.IndexNowKey
@@ -240,6 +241,19 @@ func (a *App) robots(w http.ResponseWriter, r *http.Request) {
 
 func (a *App) llms(w http.ResponseWriter, r *http.Request) {
 	seo.WriteLLMs(w, a.cfg, a.catalog, a.blog)
+}
+
+// bingSiteAuthXML is the Bing Webmaster Tools ownership verification file,
+// served verbatim at /BingSiteAuth.xml. The token is a public verification
+// marker (not a secret).
+const bingSiteAuthXML = `<?xml version="1.0"?>
+<users>
+	<user>667B5CBB166B35BDA33E4021CDDAE901</user>
+</users>`
+
+func (a *App) bingSiteAuth(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/xml; charset=utf-8")
+	_, _ = w.Write([]byte(bingSiteAuthXML))
 }
 
 // --- Helpers ---------------------------------------------------------------
